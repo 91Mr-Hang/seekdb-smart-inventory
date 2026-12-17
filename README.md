@@ -2,7 +2,9 @@
 
 > 数据库应用系统设计 · 数智系统综合应用实验  
 > 选题：题目四（方向 B：商品语义搜索）  
-> 核心原则：**数据库应用是主体，SeekDB 向量检索是增强。**
+> 核心原则：**数据库应用是主体，SeekDB 向量检索是增强。**  
+> 代码仓库：<https://github.com/91Mr-Hang/seekdb-smart-inventory>  
+> 验收速查：[docs/验收速查表.md](docs/验收速查表.md)
 
 智汇仓是一个可直接运行的 B/S 商品与库存管理系统。它把商品、分类、供应商、采购入库、销售出库、库存流水、审计日志放在同一套关系模型中，并使用 **SeekDB 嵌入式数据库 + BGE 中文向量 + HNSW** 实现“用一句话找商品”。
 
@@ -94,6 +96,9 @@ python run.py
 ```
 
 打开 <http://127.0.0.1:5000>。
+
+> **本机提示**：如果 PATH 里的 `python` 是 3.13，上面的 `python -m venv` 会得到 3.12 之外的虚拟环境，`pylibseekdb` 无法安装。本项目已用 Python 3.12 建好 `.venv`，可直接运行
+> `.\.venv\Scripts\python.exe run.py`；重新创建虚拟环境时请把 `python` 换成 Python 3.12 的绝对路径。
 
 也可以直接执行：
 
@@ -355,7 +360,7 @@ python -m unittest discover -s tests -v
 实际测试结果：
 
 ```text
-Ran 14 tests in 8.644s
+Ran 14 tests in 6.715s
 OK
 ```
 
@@ -415,7 +420,7 @@ python labs/lab3_semantic_demo.py
 ## 10. 常见问题
 
 **Q1：`pip install pylibseekdb` 失败 / 找不到 wheel**  
-使用 Python 3.12。`pylibseekdb==1.4.1.post1` 提供 Windows x86_64 和 Linux x86_64/aarch64 的 cp312 轮子；3.13/3.14 可能没有对应轮子。
+使用 Python 3.12。`pylibseekdb==1.4.1.post3` 提供 Windows x86_64 和 Linux x86_64/aarch64 的 cp312 轮子；3.13/3.14 可能没有对应轮子。
 
 **Q2：`database is locked` 或 “initialized twice”**  
 嵌入式 SeekDB 同一数据目录同时只允许一个进程打开。不要同时运行两个 `python run.py`，也不要在应用运行时执行 `init_db.py`。先停止服务，再初始化。

@@ -17,8 +17,8 @@
     "average_rank_when_retrieved": 4.631578947368421
   },
   "timing": {
-    "seekdb_search_total_seconds": 0.024412700000084442,
-    "seekdb_search_average_seconds": 0.0012206350000042222
+    "seekdb_search_total_seconds": 0.027587600000060775,
+    "seekdb_search_average_seconds": 0.0013793800000030387
   },
   "per_query_results": [
     {

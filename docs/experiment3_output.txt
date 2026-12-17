@@ -12,7 +12,7 @@ Python位置： C:\Users\lx\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\p
 
 ① Python 包版本
 pyseekdb: 1.4.0.post1
-pylibseekdb: 1.4.1.post1
+pylibseekdb: 1.4.1.post3
 onnxruntime: 1.32.0
 tokenizers: 0.23.3
 numpy: 2.3.5
@@ -96,9 +96,9 @@ Collection 记录数量： 100
 refresh_index： ok
 第一条记录回读向量维度： (512,)
 HNSW 首次查询已可用
-Embedding 耗时：0.708s
-SeekDB 写入耗时：0.098s
-refresh_index 耗时：0.010s
+Embedding 耗时：0.696s
+SeekDB 写入耗时：0.107s
+refresh_index 耗时：0.056s
 
 ==============================================================================
 >>> 04_single_semantic_query.py
@@ -107,7 +107,7 @@ refresh_index 耗时：0.010s
 实验3：单条 Query 的 SeekDB Top-10
 ========================================================================
 Query： 我忘记登录密码了，应该怎么办？
-SeekDB 查询耗时：6.17 ms
+SeekDB 查询耗时：6.12 ms
 Gold IDs： ['p001_1', 'p001_2']
 
 Rank  1 | p001_1 | Gold=True  | Role=gold_primary     | L2=0.816866 | Cos≈66.6%
@@ -179,7 +179,7 @@ q020 | GoldRanks=[1, 2]       | R@5=1.00 | RR=1.000 | HardNegRank=None
 Hard Negative 进入 Top-10：19/20
 Hard Negative 平均排名：4.63
 Hard Negative 排在首个 Gold 之前：0
-SeekDB 20 次 Top-10 检索总耗时：0.024413s，平均 1.221 ms
+SeekDB 20 次 Top-10 检索总耗时：0.027588s，平均 1.379 ms
 
 ==============================================================================
 >>> 06_paraphrase_query_test.py

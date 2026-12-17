@@ -14,6 +14,6 @@ test_31_search_logs_are_written (tests.test_system.SmartInventoryTests.test_31_s
 test_32_views_and_aggregations (tests.test_system.SmartInventoryTests.test_32_views_and_aggregations) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 8.644s
+Ran 14 tests in 6.715s
 
 OK

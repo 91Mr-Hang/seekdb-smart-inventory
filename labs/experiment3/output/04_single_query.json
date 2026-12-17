@@ -11,7 +11,7 @@
   ],
   "hard_negative_id": "p001_3",
   "hard_negative_rank": 4,
-  "latency_ms": 6.169,
+  "latency_ms": 6.119,
   "top10": [
     {
       "rank": 1,

@@ -519,7 +519,7 @@ table(
         ["表现层", "HTML5 + CSS3 + 原生 JavaScript", "无前端框架、无 CDN，离线可运行"],
         ["应用层", "Python + Flask + Jinja2", "Flask 3.1.3；工厂模式；蓝图路由"],
         ["数据访问", "PyMySQL + DB-API", "参数化 SQL；DictCursor；事务上下文"],
-        ["数据库", "SeekDB 嵌入式", "pylibseekdb 1.4.1.post1；MySQL 兼容协议"],
+        ["数据库", "SeekDB 嵌入式", "pylibseekdb 1.4.1.post3；MySQL 兼容协议"],
         ["向量能力", "VECTOR(512) + HNSW（vsag）", "L2 距离；近似检索 + 精确回退"],
         ["Embedding", "BAAI/bge-small-zh-v1.5 ONNX", "512 维；CLS pooling；L2 归一化"],
         ["推理运行时", "ONNX Runtime + tokenizers", "CPU 推理；无需 GPU/API Key"],
@@ -1434,7 +1434,7 @@ table(
         ["测试数据", "临时目录；40 商品、6 分类、7 供应商、3 用户、3 采购单、115 流水"],
         ["执行命令", "python -m unittest discover -s tests -v"],
         ["测试数量", "14 个测试方法（含多个子断言）"],
-        ["执行结果", "Ran 14 tests in 8.644s；OK"],
+        ["执行结果", "Ran 14 tests in 6.715s；OK"],
         ["测试输出", "docs/test_output.txt"],
     ],
     [4.0, 12.0],
@@ -1483,7 +1483,7 @@ code(
     "test_12_po_create_with_duplicate_lines_rejected ... ok\n"
     "test_13_concurrent_outbound_does_not_oversell ... ok\n"
     "----------------------------------------------------------------------\n"
-    "Ran 14 tests in 8.644s\n"
+    "Ran 14 tests in 6.715s\n"
     "OK",
     title="测试输出摘录（docs/test_output.txt）",
 )
