@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}库存流水 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}库存业务 / 库存流水{% endblock %}
+{% block page_title %}库存流水{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="muted">每一次库存变化都有 before/after 快照、业务单号、操作人和时间。这里是库存审计的底账。</p></div>
+  <span class="badge badge-neutral">共 {{ result.total }} 条</span>
+</section>
+
+<form class="filter-panel" method="get" action="{{ url_for('main.movements') }}">
+  <div class="filter-search">{{ ui.icon('search') }}<input type="search" name="q" value="{{ result.filters.q }}" placeholder="商品名、SKU 或单号…"></div>
+  <select name="type">
+    <option value="all" {% if result.filters.type == 'all' %}selected{% endif %}>全部类型</option>
+    <option value="in" {% if result.filters.type == 'in' %}selected{% endif %}>入库</option>
+    <option value="out" {% if result.filters.type == 'out' %}selected{% endif %}>出库</option>
+  </select>
+  <div class="date-range">
+    <input type="date" name="date_from" value="{{ result.filters.date_from }}">
+    <span>—</span>
+    <input type="date" name="date_to" value="{{ result.filters.date_to }}">
+  </div>
+  <button class="btn btn-secondary" type="submit">{{ ui.icon('filter') }} 筛选</button>
+  <a class="btn btn-ghost" href="{{ url_for('main.movements') }}">重置</a>
+</form>
+
+<section class="card table-card">
+  {% if result.rows %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>时间</th><th>商品</th><th>类型</th><th>数量</th><th>库存变化</th><th>业务单号</th><th>操作人</th><th>备注</th></tr></thead>
+      <tbody>
+      {% for m in result.rows %}
+      <tr>
+        <td class="muted nowrap">{{ m.created_at|dt }}</td>
+        <td><div class="product-cell">{{ ui.product_thumb(m, 'sm') }}<div><a class="table-link" href="{{ url_for('main.product_detail', product_id=m.product_id) }}">{{ m.product_name }}</a><small>{{ m.sku }}</small></div></div></td>
+        <td>{{ ui.movement_badge(m.movement_type) }}</td>
+        <td><strong>{{ m.quantity }}</strong> {{ m.unit }}</td>
+        <td><span class="flow-before">{{ m.before_stock }}</span>{{ ui.icon('arrow-right', 'icon icon-xs') }}<strong class="flow-after">{{ m.after_stock }}</strong></td>
+        <td class="mono">{{ m.order_no or '—' }}</td>
+        <td class="muted">{{ m.operator_name or '系统' }}</td>
+        <td class="muted remark-cell">{{ m.remark or '—' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="muted">第 {{ result.page }} / {{ result.pages }} 页 · 共 {{ result.total }} 条</span>
+    {{ ui.pagination(result, 'main.movements') }}
+  </div>
+  {% else %}
+    {{ ui.empty_state('没有匹配的流水', '调整筛选条件，或先完成一笔入库 / 出库。', 'activity') }}
+  {% endif %}
+</section>
+{% endblock %}

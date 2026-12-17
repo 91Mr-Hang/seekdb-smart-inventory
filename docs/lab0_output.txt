@@ -1,0 +1,18 @@
+================================================================
+SeekDB 实验0：Collection 基础操作
+================================================================
+Collection 向量维度：3
+Collection Embedding Function：None
+初始数据数量：3
+
+查询向量 [1.00, 0.00, 0.00]：
+  1. apple    distance=       0.0 document=苹果是一种水果
+  2. banana   distance=0.07071068720656838 document=香蕉是一种水果
+  3. database distance=1.4142135623730951 document=数据库用于存储数据
+
+update 后 apple metadata：{'score': 100, 'category': 'fruit'}
+delete database 后数量：2
+最终 ids：['apple', 'banana']
+
+思考：SeekDB 并不理解“苹果/香蕉”的语义，它只比较向量距离；
+同一 Collection 的向量必须同维，否则无法计算距离。

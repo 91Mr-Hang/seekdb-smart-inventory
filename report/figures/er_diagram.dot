@@ -1,0 +1,113 @@
+digraph ER {
+  graph [rankdir=LR, splines=true, nodesep=0.32, ranksep=0.62, pad=0.25, bgcolor="white", fontname="Microsoft YaHei", fontsize=11, compound=true];
+  node  [shape=plaintext, fontname="Microsoft YaHei", fontsize=9.5, margin=0];
+  edge  [color="#64748b", penwidth=1.1, arrowsize=0.8, fontname="Microsoft YaHei", fontsize=8.5, fontcolor="#475569"];
+
+  users [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#1e3a8a" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>users 用户</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">UK</TD><TD ALIGN="LEFT">username</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">password_hash</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">display_name</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">role</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">is_active</TD></TR>
+  </TABLE>>];
+
+  categories [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#1e3a8a" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>categories 分类</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">UK</TD><TD ALIGN="LEFT">name</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">icon</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">sort_order</TD></TR>
+  </TABLE>>];
+
+  suppliers [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#1e3a8a" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>suppliers 供应商</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">UK</TD><TD ALIGN="LEFT">code</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">name</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">contact_name</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">phone / email</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">status</TD></TR>
+  </TABLE>>];
+
+  products [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#0f766e" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>products 商品（HEAP）</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">UK</TD><TD ALIGN="LEFT">sku</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">name</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">category_id → categories.id</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">supplier_id → suppliers.id</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">price / cost_price</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">stock / safety_stock</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">status / description</TD></TR>
+    <TR><TD BGCOLOR="#cffafe" ALIGN="LEFT"><B>VEC</B></TD><TD ALIGN="LEFT"><B>embedding VECTOR(512)</B></TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT"><FONT COLOR="#0e7490">HNSW · L2 · vsag</FONT></TD></TR>
+  </TABLE>>];
+
+  purchase_orders [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#b45309" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>purchase_orders 采购单</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">UK</TD><TD ALIGN="LEFT">order_no</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">supplier_id → suppliers.id</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">created_by → users.id</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">status / total_amount</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">created_at / received_at</TD></TR>
+  </TABLE>>];
+
+  purchase_order_items [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#b45309" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>purchase_order_items 采购明细</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">order_id → purchase_orders.id</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">product_id → products.id</TD></TR>
+    <TR><TD ALIGN="LEFT">UK</TD><TD ALIGN="LEFT">(order_id, product_id)</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">quantity / unit_cost</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">received_qty</TD></TR>
+  </TABLE>>];
+
+  stock_movements [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#b45309" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>stock_movements 库存流水</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">product_id → products.id</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">operator_id → users.id</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">movement_type</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">quantity</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">before_stock / after_stock</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">order_no / created_at</TD></TR>
+  </TABLE>>];
+
+  search_logs [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#6d28d9" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>search_logs 检索日志</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">user_id → users.id</TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">top_product_id → products.id</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">query_text / result_count</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">latency_ms / created_at</TD></TR>
+  </TABLE>>];
+
+  audit_logs [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">
+    <TR><TD COLSPAN="2" BGCOLOR="#6d28d9" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="11"><B>audit_logs 审计日志</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#fef3c7" ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD BGCOLOR="#dbeafe" ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">user_id → users.id</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">action / entity_type</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">entity_id / detail</TD></TR>
+    <TR><TD ALIGN="LEFT"></TD><TD ALIGN="LEFT">ip / created_at</TD></TR>
+  </TABLE>>];
+
+  categories -> products [taillabel="1", headlabel="N", labeldistance=1.4];
+  suppliers -> products [taillabel="1", headlabel="N", labeldistance=1.4];
+  suppliers -> purchase_orders [taillabel="1", headlabel="N", labeldistance=1.4];
+  users -> purchase_orders [taillabel="1", headlabel="N", labeldistance=1.4, style=dashed];
+  products -> purchase_order_items [taillabel="1", headlabel="N", labeldistance=1.4];
+  purchase_orders -> purchase_order_items [taillabel="1", headlabel="N", labeldistance=1.4];
+  products -> stock_movements [taillabel="1", headlabel="N", labeldistance=1.4];
+  users -> stock_movements [taillabel="1", headlabel="N", labeldistance=1.4, style=dashed];
+  users -> search_logs [taillabel="1", headlabel="N", labeldistance=1.4, style=dashed];
+  products -> search_logs [taillabel="1", headlabel="N", labeldistance=1.4, style=dashed];
+  users -> audit_logs [taillabel="1", headlabel="N", labeldistance=1.4, style=dashed];
+
+  { rank=same; categories; suppliers; users; }
+  { rank=same; products; purchase_orders; }
+  { rank=same; purchase_order_items; stock_movements; }
+  { rank=same; search_logs; audit_logs; }
+}

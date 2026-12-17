@@ -1,0 +1,47 @@
+digraph Transactions {
+  graph [rankdir=TB, splines=true, nodesep=0.28, ranksep=0.32, pad=0.18, bgcolor="white",
+         fontname="Microsoft YaHei", fontsize=10, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Microsoft YaHei", fontsize=9.5,
+        color="#cbd5e1", penwidth=1.0, margin="0.14,0.08", width=2.4];
+  edge [color="#64748b", penwidth=1.1, arrowsize=0.7, fontname="Microsoft YaHei", fontsize=8,
+        fontcolor="#475569"];
+
+  subgraph cluster_in {
+    label=<<B>采购入库事务</B>>; fontsize=10.5; fontcolor="#b45309"; color="#fde68a"; style="rounded,filled"; fillcolor="#fffbeb";
+    in_begin [label="BEGIN", fillcolor="#fef3c7", color="#f59e0b"];
+    in_lock [label="锁定采购单\nSELECT ... FOR UPDATE", fillcolor="#fef3c7", color="#f59e0b"];
+    in_check [label="校验：draft / 商品在售\n未重复入库 / 库存上限", fillcolor="#fef3c7", color="#f59e0b"];
+    in_write [label="stock += qty\n写 stock_movements\n更新 received_qty", fillcolor="#fef3c7", color="#f59e0b"];
+    in_commit [label="COMMIT", fillcolor="#dcfce7", color="#22c55e"];
+    in_fail [label="ROLLBACK\n返回 409 / 业务提示", fillcolor="#fee2e2", color="#ef4444"];
+  }
+
+  subgraph cluster_out {
+    label=<<B>销售出库事务</B>>; fontsize=10.5; fontcolor="#1d4ed8"; color="#bfdbfe"; style="rounded,filled"; fillcolor="#eff6ff";
+    out_begin [label="BEGIN", fillcolor="#dbeafe", color="#3b82f6"];
+    out_lock [label="锁定商品行\nSELECT ... FOR UPDATE", fillcolor="#dbeafe", color="#3b82f6"];
+    out_check [label="校验：在售 / 数量合法\nstock >= quantity", fillcolor="#dbeafe", color="#3b82f6"];
+    out_write [label="stock -= qty\n写 stock_movements（sale）", fillcolor="#dbeafe", color="#3b82f6"];
+    out_commit [label="COMMIT", fillcolor="#dcfce7", color="#22c55e"];
+    out_fail [label="ROLLBACK\n库存不足 / 409", fillcolor="#fee2e2", color="#ef4444"];
+  }
+
+  in_begin -> in_lock -> in_check;
+  in_check -> in_write [label="通过"];
+  in_check -> in_fail [label="失败", color="#ef4444"];
+  in_write -> in_commit [label="全部成功"];
+  in_write -> in_fail [label="任意异常", color="#ef4444", style=dashed];
+
+  out_begin -> out_lock -> out_check;
+  out_check -> out_write [label="通过"];
+  out_check -> out_fail [label="失败", color="#ef4444"];
+  out_write -> out_commit [label="成功"];
+  out_write -> out_fail [label="异常", color="#ef4444", style=dashed];
+
+  { rank=same; in_begin; out_begin; }
+  { rank=same; in_lock; out_lock; }
+  { rank=same; in_check; out_check; }
+  { rank=same; in_write; out_write; }
+  { rank=same; in_commit; out_commit; }
+  { rank=same; in_fail; out_fail; }
+}

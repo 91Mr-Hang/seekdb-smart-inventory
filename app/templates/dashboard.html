@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}运营概览 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}工作台 / 运营概览{% endblock %}
+{% block page_title %}早上好，{{ current_user.display_name }}{% endblock %}
+{% block content %}
+{% set s = data.summary %}
+{% set dist = data.stock_distribution %}
+<section class="hero-row">
+  <div class="hero-copy">
+    <div class="pill pill-soft">{{ ui.icon('activity') }} 库存与检索实时联动</div>
+    <h2>把每天的库存变化，<span>变成一眼能懂的信号。</span></h2>
+    <p>从采购入库到销售出库，每一步都有流水、有审计、有事务保护；语义检索直接读取在售商品的实时库存。</p>
+  </div>
+  <div class="hero-actions">
+    {% if current_user.role in ['admin', 'operator'] %}
+    <a class="btn btn-primary" href="{{ url_for('main.outbound') }}">{{ ui.icon('upload') }} 快速出库</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.inbound_new') }}">{{ ui.icon('download') }} 新建采购单</a>
+    {% else %}
+    <a class="btn btn-primary" href="{{ url_for('main.search') }}">{{ ui.icon('sparkles') }} 智能找货</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.product_list') }}">{{ ui.icon('box') }} 浏览商品</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="kpi-grid">
+  <article class="kpi-card kpi-brand">
+    <div class="kpi-top"><span>在售商品</span><span class="kpi-icon">{{ ui.icon('box') }}</span></div>
+    <div class="kpi-value">{{ s.product_count|num }}<small>款</small></div>
+    <div class="kpi-foot"><span class="trend up">●</span> 覆盖 {{ data.categories|length }} 个分类</div>
+    <div class="kpi-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-top"><span>库存件数</span><span class="kpi-icon icon-teal">{{ ui.icon('layers') }}</span></div>
+    <div class="kpi-value">{{ s.stock_qty|num }}<small>件</small></div>
+    <div class="kpi-foot"><span class="trend up">↑ {{ s.month_inbound|num }}</span> 本月入库 · <span class="trend down">↓ {{ s.month_outbound|num }}</span> 本月出库</div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-top"><span>{{ s.value_label }}</span><span class="kpi-icon icon-amber">{{ ui.icon('chart') }}</span></div>
+    <div class="kpi-value">¥{{ s.value|money }}<small></small></div>
+    <div class="kpi-foot">
+      {% if data.is_staff %}按成本价 × 当前库存计算{% else %}按销售价 × 当前库存计算{% endif %}
+    </div>
+  </article>
+  <article class="kpi-card kpi-alert">
+    <div class="kpi-top"><span>库存预警</span><span class="kpi-icon icon-rose">{{ ui.icon('alert') }}</span></div>
+    <div class="kpi-value">{{ (s.low_count + s.out_count)|num }}<small>款</small></div>
+    <div class="kpi-foot"><span class="trend down">{{ s.out_count }}</span> 款缺货 · <span class="trend warn">{{ s.low_count }}</span> 款低于安全库存</div>
+  </article>
+</section>
+
+<section class="ai-banner">
+  <div class="ai-banner-glow"></div>
+  <div class="ai-banner-icon">{{ ui.icon('sparkles') }}</div>
+  <div class="ai-banner-copy">
+    <div class="pill pill-glass">SEEKDB VECTOR SEARCH</div>
+    <h3>不用记商品名，描述你的需求就行。</h3>
+    <p>例如：“适合宿舍使用的便携小台灯” · “给手机和电脑一起快充的充电头” · “久坐腰疼想买个靠垫”</p>
+  </div>
+  <a class="btn btn-light" href="{{ url_for('main.search', q='适合宿舍使用的便携小台灯') }}">
+    试试智能找货 {{ ui.icon('arrow-right') }}
+  </a>
+</section>
+
+<div class="dashboard-grid">
+  <section class="card chart-card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">FLOW / 近 6 个月</div>
+        <h3>出入库趋势</h3>
+      </div>
+      <div class="legend"><span><i class="legend-in"></i>入库</span><span><i class="legend-out"></i>出库</span></div>
+    </div>
+    <div class="bar-chart" aria-label="出入库趋势图">
+      {% for m in data.monthly %}
+      <div class="bar-group">
+        <div class="bar-pair">
+          <div class="bar bar-in" style="height: {{ (m.inbound_qty / data.max_flow * 100)|round(0, 'floor') }}%"
+               title="{{ m.month }} 入库 {{ m.inbound_qty }} 件"></div>
+          <div class="bar bar-out" style="height: {{ (m.outbound_qty / data.max_flow * 100)|round(0, 'floor') }}%"
+               title="{{ m.month }} 出库 {{ m.outbound_qty }} 件"></div>
+        </div>
+        <span class="bar-label">{{ m.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="chart-foot">
+      <span>入库总量 {{ data.monthly|sum(attribute='inbound_qty')|num }} 件</span>
+      <span>出库总量 {{ data.monthly|sum(attribute='outbound_qty')|num }} 件</span>
+    </div>
+  </section>
+
+  <section class="card health-card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">STOCK HEALTH</div>
+        <h3>库存健康度</h3>
+      </div>
+      <span class="badge badge-neutral">{{ s.product_count }} 款在售</span>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut" style="background: conic-gradient(#16a34a 0 {{ dist[0].pct }}%, #f59e0b {{ dist[0].pct }}% {{ dist[0].pct + dist[1].pct }}%, #ef4444 {{ dist[0].pct + dist[1].pct }}% 100%);">
+        <div class="donut-hole">
+          <strong>{{ 100 - dist[1].pct - dist[2].pct }}%</strong>
+          <span>健康占比</span>
+        </div>
+      </div>
+      <div class="donut-legend">
+        {% for item in dist %}
+        <div class="donut-row">
+          <span class="donut-dot donut-{{ item.key }}"></span>
+          <span>{{ item.label }}</span>
+          <strong>{{ item.count }}</strong>
+          <small>{{ item.pct }}%</small>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <a class="link-arrow" href="{{ url_for('main.product_list', stock='low') }}">查看低库存商品 {{ ui.icon('arrow-right') }}</a>
+  </section>
+</div>
+
+<div class="dashboard-grid lower">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">ACTION NEEDED</div>
+        <h3>库存预警</h3>
+      </div>
+      <a class="link-arrow" href="{{ url_for('main.product_list', stock='low') }}">全部预警 {{ ui.icon('arrow-right') }}</a>
+    </div>
+    {% if data.low_stock %}
+    <div class="table-wrap">
+      <table class="data-table compact">
+        <thead><tr><th>商品</th><th>分类</th><th>当前 / 安全</th><th>状态</th><th></th></tr></thead>
+        <tbody>
+        {% for p in data.low_stock %}
+        <tr>
+          <td>
+            <div class="product-cell">
+              {{ ui.product_thumb(p, 'sm') }}
+              <div><a class="table-link" href="{{ url_for('main.product_detail', product_id=p.id) }}">{{ p.name }}</a><small>{{ p.sku }}</small></div>
+            </div>
+          </td>
+          <td class="muted">{{ p.category_name }}</td>
+          <td><strong>{{ p.stock }}</strong><span class="muted"> / {{ p.safety_stock }} {{ p.unit }}</span></td>
+          <td>{{ ui.stock_badge(p.stock_status, p.stock, p.safety_stock, p.unit) }}</td>
+          <td class="align-right">
+            {% if data.is_staff %}
+            <a class="btn btn-ghost btn-xs" href="{{ url_for('main.inbound_new') }}">补货</a>
+            {% else %}
+            <a class="btn btn-ghost btn-xs" href="{{ url_for('main.product_detail', product_id=p.id) }}">查看</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      {{ ui.empty_state('库存很健康', '目前没有低于安全库存的商品。', 'check') }}
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">{% if data.is_staff %}LATEST MOVEMENTS{% else %}LATEST PRODUCTS{% endif %}</div>
+        <h3>{% if data.is_staff %}最近库存流水{% else %}最近更新商品{% endif %}</h3>
+      </div>
+      {% if data.is_staff %}
+      <a class="link-arrow" href="{{ url_for('main.movements') }}">全部流水 {{ ui.icon('arrow-right') }}</a>
+      {% else %}
+      <a class="link-arrow" href="{{ url_for('main.product_list') }}">全部商品 {{ ui.icon('arrow-right') }}</a>
+      {% endif %}
+    </div>
+    {% if data.is_staff %}
+    <div class="timeline">
+      {% for m in data.recent_movements %}
+      <div class="timeline-item">
+        <div class="timeline-icon {{ 'movement-in' if m.movement_type == 'in' else 'movement-out' }}">{{ '↓' if m.movement_type == 'in' else '↑' }}</div>
+        <div class="timeline-copy">
+          <strong>{{ m.name }}</strong>
+          <span>{{ '入库' if m.movement_type == 'in' else '出库' }} {{ m.quantity }} 件 · 库存 {{ m.before_stock }} → {{ m.after_stock }}</span>
+        </div>
+        <time>{{ m.created_at|dt('%m-%d %H:%M') }}</time>
+      </div>
+      {% else %}
+        {{ ui.empty_state('还没有库存流水', '创建采购单并确认入库后，这里会出现记录。', 'activity') }}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="product-mini-list">
+      {% for p in data.recent_products %}
+      <a class="product-mini" href="{{ url_for('main.product_detail', product_id=p.id) }}">
+        {{ ui.product_thumb(p, 'sm') }}
+        <div><strong>{{ p.name }}</strong><span>{{ p.category_name }} · ¥{{ p.price|money }}</span></div>
+        {{ ui.stock_badge(p.stock_status) }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="dashboard-grid lower">
+  <section class="card">
+    <div class="card-head">
+      <div><div class="eyebrow">CATEGORY MIX</div><h3>分类库存分布</h3></div>
+      <span class="muted small">按库存件数</span>
+    </div>
+    <div class="category-bars">
+      {% for c in data.categories %}
+      <div class="category-bar-row">
+        <div class="category-bar-label"><span>{{ c.category_name }}</span><strong>{{ c.stock_qty|num }} 件</strong></div>
+        <div class="progress"><span style="width: {{ (c.stock_qty / data.max_category * 100)|round(0, 'floor') }}%"></span></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head">
+      <div><div class="eyebrow">AI SEARCH LOG</div><h3>最近智能检索</h3></div>
+      <a class="link-arrow" href="{{ url_for('main.search') }}">去试试 {{ ui.icon('arrow-right') }}</a>
+    </div>
+    <div class="search-log-list">
+      {% for item in data.recent_searches %}
+      <div class="search-log-item">
+        <div class="search-log-icon">{{ ui.icon('search') }}</div>
+        <div>
+          <strong>“{{ item.query_text }}”</strong>
+          <span>{{ item.result_count }} 个结果 · {{ item.latency_ms }} ms{% if item.top_product_name %} · Top1 {{ item.top_product_name }}{% endif %}</span>
+        </div>
+        <time>{{ item.created_at|dt('%m-%d') }}</time>
+      </div>
+      {% else %}
+      <div class="search-log-empty">还没有检索记录，试试用一句自然语言找商品。</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ product.name }} · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}商品 / 详情{% endblock %}
+{% block page_title %}商品详情{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('main.product_list') }}">商品{{ '目录' if current_user.role == 'viewer' else '管理' }}</a>
+  {{ ui.icon('chevron') }}
+  <span>{{ product.sku }}</span>
+</div>
+
+<section class="product-hero card">
+  <div class="product-hero-image">
+    <img src="{{ product.image_url or '/static/products/default.svg' }}" alt="{{ product.name }}">
+    <span class="image-chip">示意图</span>
+  </div>
+  <div class="product-hero-main">
+    <div class="product-hero-badges">
+      {{ ui.status_badge(product.status) }}
+      {{ ui.stock_badge(product.stock_status, product.stock, product.safety_stock, product.unit) }}
+      <span class="category-chip">{{ product.category_icon }} {{ product.category_name }}</span>
+    </div>
+    <h2>{{ product.name }}</h2>
+    <p class="product-sku">SKU {{ product.sku }} · {{ product.unit }} · 更新于 {{ product.updated_at|dt }}</p>
+    <p class="product-description">{{ product.description or '暂无商品简介。' }}</p>
+    <div class="product-hero-meta">
+      <div><span>销售价</span><strong class="price-xl">¥{{ product.price|money }}</strong></div>
+      <div><span>当前库存</span><strong>{{ product.stock }} <small>{{ product.unit }}</small></strong></div>
+      <div><span>安全库存</span><strong>{{ product.safety_stock }} <small>{{ product.unit }}</small></strong></div>
+      <div><span>供应商</span><strong class="text-sm">{{ product.supplier_name }}</strong></div>
+      {% if current_user.role != 'viewer' %}
+      <div><span>成本价</span><strong>¥{{ product.cost_price|money }}</strong></div>
+      {% endif %}
+    </div>
+    <div class="product-hero-actions">
+      {% if current_user.role == 'admin' %}
+      <a class="btn btn-primary" href="{{ url_for('main.product_edit', product_id=product.id) }}">{{ ui.icon('edit') }} 编辑商品</a>
+      <form method="post" action="{{ url_for('main.product_delete', product_id=product.id) }}"
+            data-confirm="确定要下架「{{ product.name }}」吗？下架后语义检索会立即过滤该商品。">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger-ghost" type="submit">{{ ui.icon('trash') }} 下架商品</button>
+      </form>
+      {% endif %}
+      {% if current_user.role in ['admin', 'operator'] %}
+      <a class="btn btn-ghost" href="{{ url_for('main.outbound') }}?product_id={{ product.id }}">{{ ui.icon('upload') }} 销售出库</a>
+      {% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('main.search', q=product.name) }}">{{ ui.icon('sparkles') }} 找相似</a>
+    </div>
+  </div>
+</section>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="card">
+      <div class="card-head">
+        <div><div class="eyebrow">SEMANTIC NEIGHBORS</div><h3>语义相似商品</h3></div>
+        <span class="muted small">由商品标题 + 简介的 BGE 向量计算</span>
+      </div>
+      {% if similar %}
+      <div class="similar-grid">
+        {% for item in similar %}
+        <a class="similar-card" href="{{ url_for('main.product_detail', product_id=item.id) }}">
+          {{ ui.product_thumb(item, 'md') }}
+          <div class="similar-copy">
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.category_name }} · ¥{{ item.price|money }}</span>
+            <div class="similarity-line"><span style="width: {{ (item.similarity * 100)|round(0) }}%"></span></div>
+            <small>语义相似度 {{ (item.similarity * 100)|round(1) }}% · 库存 {{ item.stock }}</small>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      {{ ui.empty_state('暂无相似商品', '商品向量尚未生成，或当前分类下没有其他在售商品。', 'sparkles') }}
+      {% endif %}
+    </section>
+
+    {% if current_user.role in ['admin', 'operator'] %}
+    <section class="card">
+      <div class="card-head">
+        <div><div class="eyebrow">STOCK LEDGER</div><h3>最近库存流水</h3></div>
+        <a class="link-arrow" href="{{ url_for('main.movements', q=product.sku) }}">查看全部 {{ ui.icon('arrow-right') }}</a>
+      </div>
+      {% if movements %}
+      <div class="table-wrap">
+        <table class="data-table compact">
+          <thead><tr><th>时间</th><th>类型</th><th>数量</th><th>库存变化</th><th>单号</th><th>操作人</th></tr></thead>
+          <tbody>
+          {% for m in movements %}
+          <tr>
+            <td class="muted">{{ m.created_at|dt }}</td>
+            <td>{{ ui.movement_badge(m.movement_type) }}</td>
+            <td><strong>{{ m.quantity }}</strong> {{ product.unit }}</td>
+            <td>{{ m.before_stock }} <span class="muted">→</span> <strong>{{ m.after_stock }}</strong></td>
+            <td class="mono">{{ m.order_no or '—' }}</td>
+            <td class="muted">{{ m.operator_name or '系统' }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      {{ ui.empty_state('还没有库存流水', '确认采购入库或创建销售出库后，这里会显示完整变化。', 'activity') }}
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <section class="card info-card">
+      <div class="card-head"><h3>库存与分类</h3></div>
+      <div class="info-list">
+        <div><span>分类</span><strong>{{ product.category_icon }} {{ product.category_name }}</strong></div>
+        <div><span>供应商</span><strong>{{ product.supplier_name }}</strong></div>
+        <div><span>供应商编码</span><strong class="mono">{{ product.supplier_code }}</strong></div>
+        <div><span>库存状态</span><strong>{{ ui.stock_badge(product.stock_status) }}</strong></div>
+        <div><span>创建时间</span><strong>{{ product.created_at|dt('%Y-%m-%d') }}</strong></div>
+      </div>
+    </section>
+    <section class="card tip-card">
+      <div class="tip-icon">{{ ui.icon('brain') }}</div>
+      <h4>它是怎么被找到的？</h4>
+      <p>系统把“商品名 + 简介”编码为 512 维向量，用户查询也编码到同一空间，再用 SeekDB 的 L2 距离召回。价格、库存、状态始终从业务表实时读取。</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

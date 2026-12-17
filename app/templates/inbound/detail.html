@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ order.order_no }} · 采购单{% endblock %}
+{% block page_eyebrow %}采购入库 / 采购单详情{% endblock %}
+{% block page_title %}采购单 {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('main.inbound_list') }}">采购入库</a>{{ ui.icon('chevron') }}<span>{{ order.order_no }}</span></div>
+
+<section class="order-head card">
+  <div>
+    <div class="order-head-badges">{{ ui.status_badge(order.status) }}<span class="badge badge-neutral">{{ order.lines|length }} 行商品</span></div>
+    <h2>{{ order.order_no }}</h2>
+    <p class="muted">{{ order.supplier_name }} · 创建于 {{ order.created_at|dt }}</p>
+  </div>
+  <div class="order-head-actions">
+    {% if order.status == 'draft' %}
+    <form method="post" action="{{ url_for('main.inbound_receive', order_id=order.id) }}"
+          data-confirm="确认入库后，库存和流水会立即更新，且不能重复入库。确定继续吗？">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary" type="submit">{{ ui.icon('check') }} 确认入库</button>
+    </form>
+    <form method="post" action="{{ url_for('main.inbound_cancel', order_id=order.id) }}"
+          data-confirm="确定取消这张采购单吗？只有草稿状态可以取消。">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger-ghost" type="submit">取消采购单</button>
+    </form>
+    {% elif order.status == 'received' %}
+    <span class="received-stamp">{{ ui.icon('check') }} 已完成入库</span>
+    {% endif %}
+  </div>
+</section>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="card">
+      <div class="card-head"><div><div class="eyebrow">ORDER LINES</div><h3>采购明细</h3></div></div>
+      <div class="table-wrap">
+        <table class="data-table compact">
+          <thead><tr><th>商品</th><th>数量</th><th class="align-right">进价</th><th class="align-right">小计</th><th>已入库</th><th>当前库存</th></tr></thead>
+          <tbody>
+          {% for item in order.lines %}
+          <tr>
+            <td><div class="product-cell">{{ ui.product_thumb(item, 'sm') }}<div><a class="table-link" href="{{ url_for('main.product_detail', product_id=item.product_id) }}">{{ item.name }}</a><small>{{ item.sku }}</small></div></div></td>
+            <td><strong>{{ item.quantity }}</strong> {{ item.unit }}</td>
+            <td class="align-right">¥{{ item.unit_cost|money }}</td>
+            <td class="align-right"><strong>¥{{ (item.quantity * item.unit_cost)|money }}</strong></td>
+            <td>{{ item.received_qty }} / {{ item.quantity }}</td>
+            <td><strong>{{ item.stock }}</strong> <span class="muted">{{ item.unit }}</span></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="3" class="align-right muted">合计</td><td class="align-right"><strong class="price-lg">¥{{ order.total_amount|money }}</strong></td><td colspan="2"></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    {% if order.movements %}
+    <section class="card">
+      <div class="card-head"><div><div class="eyebrow">POSTED MOVEMENTS</div><h3>入库流水</h3></div><span class="badge badge-success">事务已提交</span></div>
+      <div class="table-wrap">
+        <table class="data-table compact">
+          <thead><tr><th>商品</th><th>类型</th><th>数量</th><th>库存变化</th><th>时间</th></tr></thead>
+          <tbody>
+          {% for m in order.movements %}
+          <tr><td>{{ m.name }} <small class="muted">{{ m.sku }}</small></td><td>{{ ui.movement_badge(m.movement_type) }}</td><td>{{ m.quantity }}</td><td>{{ m.before_stock }} → <strong>{{ m.after_stock }}</strong></td><td class="muted">{{ m.created_at|dt }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <section class="card info-card">
+      <div class="card-head"><h3>供应商与单号</h3></div>
+      <div class="info-list">
+        <div><span>供应商</span><strong>{{ order.supplier_name }}</strong></div>
+        <div><span>供应商编码</span><strong class="mono">{{ order.supplier_code }}</strong></div>
+        <div><span>联系人</span><strong>{{ order.contact_name or '—' }}</strong></div>
+        <div><span>电话</span><strong>{{ order.phone or '—' }}</strong></div>
+        <div><span>创建人</span><strong>{{ order.creator_name or '—' }}</strong></div>
+        <div><span>创建时间</span><strong>{{ order.created_at|dt }}</strong></div>
+        <div><span>入库时间</span><strong>{{ order.received_at|dt }}</strong></div>
+      </div>
+    </section>
+    {% if order.remark %}
+    <section class="card tip-card"><div class="tip-icon">{{ ui.icon('tag') }}</div><h4>备注</h4><p>{{ order.remark }}</p></section>
+    {% endif %}
+    <section class="card tip-card">
+      <div class="tip-icon">{{ ui.icon('shield') }}</div>
+      <h4>事务保证</h4>
+      <p>确认入库时锁定采购单和所有商品行，逐条写入库存流水；任意一行失败，整个事务回滚，不会出现“部分商品已加库存”的情况。</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

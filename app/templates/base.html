@@ -1,0 +1,174 @@
+{% import "macros.html" as ui with context %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}{{ app_name }} · {{ app_subtitle }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 9h3l3 3v4h-6z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 14a5 5 0 0 1 3 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M21 3v18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-1 5.8V16a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Z"/><path d="M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 1 5.8V16a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="m20 13-7 7-9-9V4h7l9 9Z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+{% if current_user %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark">智</span>
+        <span class="brand-copy">
+          <strong>{{ app_name }}</strong>
+          <small>{{ app_subtitle }}</small>
+        </span>
+      </a>
+      <button class="icon-btn sidebar-close" type="button" data-sidebar-close aria-label="关闭菜单">{{ ui.icon('close') }}</button>
+    </div>
+
+    <nav class="side-nav" aria-label="主导航">
+      <div class="nav-section-label">工作台</div>
+      <a class="nav-item {% if active_section == 'dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+        {{ ui.icon('grid') }}<span>运营概览</span>
+      </a>
+      <a class="nav-item {% if active_section == 'products' %}active{% endif %}" href="{{ url_for('main.product_list') }}">
+        {{ ui.icon('box') }}<span>{% if current_user.role == 'viewer' %}商品目录{% else %}商品管理{% endif %}</span>
+      </a>
+      <a class="nav-item nav-ai {% if active_section == 'search' %}active{% endif %}" href="{{ url_for('main.search') }}">
+        {{ ui.icon('sparkles') }}<span>智能找货</span><span class="nav-ai-dot"></span>
+      </a>
+
+      {% if current_user.role in ['admin', 'operator'] %}
+      <div class="nav-section-label">库存业务</div>
+      <a class="nav-item {% if active_section == 'inbound' %}active{% endif %}" href="{{ url_for('main.inbound_list') }}">
+        {{ ui.icon('download') }}<span>采购入库</span>
+      </a>
+      <a class="nav-item {% if active_section == 'outbound' %}active{% endif %}" href="{{ url_for('main.outbound') }}">
+        {{ ui.icon('upload') }}<span>销售出库</span>
+      </a>
+      <a class="nav-item {% if active_section == 'movements' %}active{% endif %}" href="{{ url_for('main.movements') }}">
+        {{ ui.icon('activity') }}<span>库存流水</span>
+      </a>
+      <a class="nav-item {% if active_section == 'suppliers' %}active{% endif %}" href="{{ url_for('main.supplier_list') }}">
+        {{ ui.icon('truck') }}<span>供应商</span>
+      </a>
+      {% endif %}
+
+      {% if current_user.role in ['admin', 'operator'] %}
+      <div class="nav-section-label">分析与系统</div>
+      <a class="nav-item {% if active_section == 'reports' %}active{% endif %}" href="{{ url_for('main.reports') }}">
+        {{ ui.icon('chart') }}<span>统计报表</span>
+      </a>
+      {% endif %}
+      {% if current_user.role == 'admin' %}
+      <a class="nav-item {% if active_section == 'audit' %}active{% endif %}" href="{{ url_for('main.audit_log') }}">
+        {{ ui.icon('shield') }}<span>审计日志</span>
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-icon">{{ ui.icon('database') }}</div>
+      <div>
+        <strong>SeekDB 已连接</strong>
+        <p>业务 SQL + 512 维向量索引<br>同一个嵌入式数据库</p>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar">{{ current_user.display_name|initials }}</div>
+      <div class="sidebar-user-copy">
+        <strong>{{ current_user.display_name }}</strong>
+        <span>{{ current_user.role|role_label }}</span>
+      </div>
+      <form action="{{ url_for('main.logout') }}" method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="icon-btn" type="submit" title="退出登录" aria-label="退出登录">{{ ui.icon('logout') }}</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn menu-toggle" type="button" data-sidebar-open aria-label="打开菜单">{{ ui.icon('menu') }}</button>
+        <div>
+          <div class="eyebrow">{% block page_eyebrow %}数智系统综合应用实验{% endblock %}</div>
+          <h1>{% block page_title %}运营概览{% endblock %}</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="topbar-search" href="{{ url_for('main.search') }}">
+          {{ ui.icon('sparkles') }}
+          <span>用一句话找商品</span>
+          <kbd>AI</kbd>
+        </a>
+        {% if current_user.role == 'admin' %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('main.product_new') }}">{{ ui.icon('plus') }} 新建商品</a>
+        {% endif %}
+        <div class="topbar-user">
+          <div class="avatar avatar-sm">{{ current_user.display_name|initials }}</div>
+          <div>
+            <strong>{{ current_user.display_name }}</strong>
+            <span>{{ current_user.role|role_label }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      {% include "_flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      <span>{{ app_name }} v{{ app_version }} · 数据库应用系统设计实验</span>
+      <span>SeekDB 嵌入式 · BGE 中文向量 · HNSW</span>
+    </footer>
+  </div>
+</div>
+{% else %}
+<div class="public-shell">
+  {% include "_flash.html" %}
+  {% block public_content %}{% endblock %}
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

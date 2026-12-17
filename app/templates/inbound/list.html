@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}采购入库 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}库存业务 / 采购入库{% endblock %}
+{% block page_title %}采购入库{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="muted">先创建采购单，再确认入库。确认入库时会在一个事务中同时更新商品库存、采购明细和库存流水。</p></div>
+  <a class="btn btn-primary" href="{{ url_for('main.inbound_new') }}">{{ ui.icon('plus') }} 新建采购单</a>
+</section>
+
+<div class="segmented-tabs">
+  {% for key, label in [('all', '全部'), ('draft', '待入库'), ('received', '已入库'), ('cancelled', '已取消')] %}
+  <a class="segmented-tab {% if status == key %}active{% endif %}" href="{{ url_for('main.inbound_list', status=key) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<section class="card table-card">
+  {% if result.rows %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>采购单号</th><th>供应商</th><th>商品行</th><th>总数量</th><th class="align-right">金额</th><th>状态</th><th>创建时间</th><th>入库时间</th><th class="align-right"></th></tr></thead>
+      <tbody>
+      {% for po in result.rows %}
+      <tr>
+        <td><a class="table-link mono" href="{{ url_for('main.inbound_detail', order_id=po.id) }}">{{ po.order_no }}</a></td>
+        <td><div class="stacked"><strong>{{ po.supplier_name }}</strong><small>{{ po.supplier_code }}</small></div></td>
+        <td>{{ po.item_count }} 行</td>
+        <td>{{ po.total_qty }} 件</td>
+        <td class="align-right"><strong>¥{{ po.total_amount|money }}</strong></td>
+        <td>{{ ui.status_badge(po.status) }}</td>
+        <td class="muted">{{ po.created_at|dt('%m-%d %H:%M') }}</td>
+        <td class="muted">{{ po.received_at|dt('%m-%d %H:%M') }}</td>
+        <td class="align-right"><a class="btn btn-ghost btn-xs" href="{{ url_for('main.inbound_detail', order_id=po.id) }}">查看</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="muted">共 {{ result.total }} 张采购单</span>
+    {{ ui.pagination(result, 'main.inbound_list') }}
+  </div>
+  {% else %}
+    {{ ui.empty_state('还没有采购单', '新建一张采购单，把供应商、商品和数量录进来。', 'download') }}
+  {% endif %}
+</section>
+{% endblock %}

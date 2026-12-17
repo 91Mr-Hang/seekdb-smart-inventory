@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}供应商 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}供应链 / 供应商{% endblock %}
+{% block page_title %}供应商管理{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="muted">维护供货关系与采购统计。停用供应商不会删除历史采购单，但不能再创建新采购单。</p></div>
+  {% if current_user.role == 'admin' %}
+  <a class="btn btn-primary" href="{{ url_for('main.supplier_new') }}">{{ ui.icon('plus') }} 新建供应商</a>
+  {% endif %}
+</section>
+
+<form class="filter-panel slim" method="get" action="{{ url_for('main.supplier_list') }}">
+  <div class="filter-search">{{ ui.icon('search') }}<input type="search" name="q" value="{{ filters.get('q', '') }}" placeholder="搜索供应商名称、编码或联系人…"></div>
+  <select name="status">
+    <option value="all" {% if filters.get('status', 'all') == 'all' %}selected{% endif %}>全部状态</option>
+    <option value="active" {% if filters.get('status') == 'active' %}selected{% endif %}>合作中</option>
+    <option value="inactive" {% if filters.get('status') == 'inactive' %}selected{% endif %}>已停用</option>
+  </select>
+  <button class="btn btn-secondary" type="submit">{{ ui.icon('filter') }} 筛选</button>
+  <a class="btn btn-ghost" href="{{ url_for('main.supplier_list') }}">重置</a>
+</form>
+
+<section class="card table-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>供应商</th><th>联系人</th><th>商品数</th><th>采购单</th><th class="align-right">已入库金额</th><th>最近入库</th><th>状态</th><th class="align-right">操作</th></tr></thead>
+      <tbody>
+      {% for s in suppliers %}
+      <tr>
+        <td><div class="supplier-cell"><span class="supplier-avatar">{{ s.name|initials }}</span><div><strong>{{ s.name }}</strong><small class="mono">{{ s.code }}</small></div></div></td>
+        <td><div class="stacked"><strong>{{ s.contact_name or '—' }}</strong><small>{{ s.phone or '' }}</small></div></td>
+        <td><strong>{{ s.product_count }}</strong> <span class="muted">款</span></td>
+        <td>{{ s.po_count }}</td>
+        <td class="align-right"><strong>¥{{ s.received_amount|money }}</strong></td>
+        <td class="muted">{{ s.last_received_at|date }}</td>
+        <td><span class="badge {{ 'badge-success' if s.status == 'active' else 'badge-neutral' }}">{{ '合作中' if s.status == 'active' else '已停用' }}</span></td>
+        <td class="align-right">
+          {% if current_user.role == 'admin' %}
+          <a class="btn btn-ghost btn-xs" href="{{ url_for('main.supplier_edit', supplier_id=s.id) }}">编辑</a>
+          {% else %}<span class="muted">只读</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8">{{ ui.empty_state('没有供应商', '新建供应商后即可创建采购单。', 'truck') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

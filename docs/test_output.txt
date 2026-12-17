@@ -1,0 +1,19 @@
+test_01_product_create_update_and_vector_refresh (tests.test_system.SmartInventoryTests.test_01_product_create_update_and_vector_refresh) ... ok
+test_02_duplicate_sku_rejected (tests.test_system.SmartInventoryTests.test_02_duplicate_sku_rejected) ... ok
+test_03_supplier_validation (tests.test_system.SmartInventoryTests.test_03_supplier_validation) ... ok
+test_10_inbound_and_outbound_are_atomic (tests.test_system.SmartInventoryTests.test_10_inbound_and_outbound_are_atomic) ... ok
+test_11_invalid_outbound_quantity (tests.test_system.SmartInventoryTests.test_11_invalid_outbound_quantity) ... ok
+test_12_po_create_with_duplicate_lines_rejected (tests.test_system.SmartInventoryTests.test_12_po_create_with_duplicate_lines_rejected) ... ok
+test_13_concurrent_outbound_does_not_oversell (tests.test_system.SmartInventoryTests.test_13_concurrent_outbound_does_not_oversell) ... ok
+test_20_role_permissions (tests.test_system.SmartInventoryTests.test_20_role_permissions) ... ok
+test_21_csrf_required_for_mutation (tests.test_system.SmartInventoryTests.test_21_csrf_required_for_mutation) ... ok
+test_22_login_failure_is_401 (tests.test_system.SmartInventoryTests.test_22_login_failure_is_401) ... ok
+test_23_viewer_semantic_search_only_returns_on_sale (tests.test_system.SmartInventoryTests.test_23_viewer_semantic_search_only_returns_on_sale) ... ok
+test_30_semantic_search_quality (tests.test_system.SmartInventoryTests.test_30_semantic_search_quality) ... ok
+test_31_search_logs_are_written (tests.test_system.SmartInventoryTests.test_31_search_logs_are_written) ... ok
+test_32_views_and_aggregations (tests.test_system.SmartInventoryTests.test_32_views_and_aggregations) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 8.644s
+
+OK

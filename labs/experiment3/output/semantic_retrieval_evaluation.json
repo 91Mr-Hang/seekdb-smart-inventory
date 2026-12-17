@@ -1,0 +1,785 @@
+{
+  "overall_metrics": {
+    "recall_at_1": 0.5,
+    "hit_at_1": 1.0,
+    "recall_at_3": 0.975,
+    "hit_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "hit_at_5": 1.0,
+    "recall_at_10": 1.0,
+    "hit_at_10": 1.0,
+    "mrr_at_10": 1.0
+  },
+  "hard_negative_analysis": {
+    "top10_count": 19,
+    "top10_rate": 0.95,
+    "before_first_gold_count": 0,
+    "average_rank_when_retrieved": 4.631578947368421
+  },
+  "timing": {
+    "seekdb_search_total_seconds": 0.024412700000084442,
+    "seekdb_search_average_seconds": 0.0012206350000042222
+  },
+  "per_query_results": [
+    {
+      "query_id": "q001",
+      "query_text": "我忘记登录密码了，应该怎么办？",
+      "gold_ids": [
+        "p001_1",
+        "p001_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p001_3",
+      "hard_negative_rank": 4,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p001_1",
+        "p001_2",
+        "p002_4",
+        "p001_3",
+        "p002_1",
+        "p008_4",
+        "p002_3",
+        "p002_2",
+        "p001_4",
+        "p017_3"
+      ]
+    },
+    {
+      "query_id": "q002",
+      "query_text": "密码输错太多次，账号被锁了怎么恢复？",
+      "gold_ids": [
+        "p002_1",
+        "p002_2"
+      ],
+      "gold_ranks": [
+        1,
+        5
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p002_3",
+      "hard_negative_rank": 4,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 0.5,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p002_1",
+        "p001_4",
+        "p017_3",
+        "p002_3",
+        "p002_2",
+        "p001_1",
+        "p002_4",
+        "p001_2",
+        "p008_4",
+        "p001_3"
+      ]
+    },
+    {
+      "query_id": "q003",
+      "query_text": "刚收到的商品不想要了，怎么申请退货？",
+      "gold_ids": [
+        "p003_1",
+        "p003_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p003_3",
+      "hard_negative_rank": 8,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p003_2",
+        "p003_1",
+        "p004_3",
+        "p004_2",
+        "p004_1",
+        "p003_4",
+        "p006_1",
+        "p003_3",
+        "p006_2",
+        "p019_1"
+      ]
+    },
+    {
+      "query_id": "q004",
+      "query_text": "退货已经寄回去了，为什么钱还没退回来？",
+      "gold_ids": [
+        "p004_1",
+        "p004_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p004_3",
+      "hard_negative_rank": 4,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p004_2",
+        "p004_1",
+        "p003_3",
+        "p004_3",
+        "p004_4",
+        "p003_2",
+        "p003_1",
+        "p006_1",
+        "p014_3",
+        "p018_2"
+      ]
+    },
+    {
+      "query_id": "q005",
+      "query_text": "买完东西以后在哪里开电子发票？",
+      "gold_ids": [
+        "p005_1",
+        "p005_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p005_3",
+      "hard_negative_rank": 10,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p005_2",
+        "p005_1",
+        "p020_2",
+        "p020_1",
+        "p019_4",
+        "p020_3",
+        "p005_4",
+        "p019_1",
+        "p003_1",
+        "p005_3"
+      ]
+    },
+    {
+      "query_id": "q006",
+      "query_text": "订单已经下了，但是收货地址写错了怎么办？",
+      "gold_ids": [
+        "p006_1",
+        "p006_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p006_3",
+      "hard_negative_rank": 5,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p006_2",
+        "p006_1",
+        "p005_5",
+        "p004_3",
+        "p006_3",
+        "p003_2",
+        "p003_4",
+        "p003_1",
+        "p006_4",
+        "p005_4"
+      ]
+    },
+    {
+      "query_id": "q007",
+      "query_text": "手机用一会儿就特别烫，有什么处理办法？",
+      "gold_ids": [
+        "p007_1",
+        "p007_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p007_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p007_1",
+        "p007_2",
+        "p007_3",
+        "p007_4",
+        "p018_5",
+        "p002_2",
+        "p009_3",
+        "p012_2",
+        "p017_5",
+        "p017_1"
+      ]
+    },
+    {
+      "query_id": "q008",
+      "query_text": "家里的无线网速度很慢，应该怎么排查？",
+      "gold_ids": [
+        "p008_1",
+        "p008_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p008_3",
+      "hard_negative_rank": 6,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p008_1",
+        "p008_2",
+        "p015_1",
+        "p008_4",
+        "p015_4",
+        "p008_3",
+        "p015_2",
+        "p012_3",
+        "p007_4",
+        "p009_2"
+      ]
+    },
+    {
+      "query_id": "q009",
+      "query_text": "打印机一直显示离线，文件打不出来怎么办？",
+      "gold_ids": [
+        "p009_1",
+        "p009_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p009_3",
+      "hard_negative_rank": 4,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p009_2",
+        "p009_1",
+        "p009_4",
+        "p009_3",
+        "p010_1",
+        "p010_2",
+        "p010_4",
+        "p011_5",
+        "p010_3",
+        "p008_4"
+      ]
+    },
+    {
+      "query_id": "q010",
+      "query_text": "刚刚误删了一个重要文件，还有办法恢复吗？",
+      "gold_ids": [
+        "p010_1",
+        "p010_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p010_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p010_2",
+        "p010_1",
+        "p010_3",
+        "p012_1",
+        "p010_4",
+        "p002_1",
+        "p013_2",
+        "p006_3",
+        "p009_2",
+        "p008_4"
+      ]
+    },
+    {
+      "query_id": "q011",
+      "query_text": "线上会议结束后，在哪里能找到会议录制？",
+      "gold_ids": [
+        "p011_1",
+        "p011_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p011_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p011_2",
+        "p011_1",
+        "p011_3",
+        "p005_4",
+        "p012_4",
+        "p016_3",
+        "p011_4",
+        "p016_1",
+        "p004_5",
+        "p011_5"
+      ]
+    },
+    {
+      "query_id": "q012",
+      "query_text": "云盘提示空间不足，怎么才能继续上传文件？",
+      "gold_ids": [
+        "p012_1",
+        "p012_2"
+      ],
+      "gold_ranks": [
+        1,
+        3
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p012_3",
+      "hard_negative_rank": 6,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p012_1",
+        "p012_4",
+        "p012_2",
+        "p010_4",
+        "p010_3",
+        "p012_3",
+        "p006_5",
+        "p010_2",
+        "p011_5",
+        "p010_1"
+      ]
+    },
+    {
+      "query_id": "q013",
+      "query_text": "选错课程了，怎样把这门课退掉？",
+      "gold_ids": [
+        "p013_1",
+        "p013_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p013_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p013_2",
+        "p013_1",
+        "p013_3",
+        "p004_4",
+        "p016_1",
+        "p010_1",
+        "p019_2",
+        "p013_4",
+        "p006_2",
+        "p004_3"
+      ]
+    },
+    {
+      "query_id": "q014",
+      "query_text": "借的书快到期了，我想多借一段时间怎么办？",
+      "gold_ids": [
+        "p014_1",
+        "p014_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p014_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p014_2",
+        "p014_1",
+        "p014_3",
+        "p018_1",
+        "p010_4",
+        "p012_2",
+        "p014_4",
+        "p003_4",
+        "p016_2",
+        "p004_2"
+      ]
+    },
+    {
+      "query_id": "q015",
+      "query_text": "宿舍突然上不了校园网了，该怎么检查？",
+      "gold_ids": [
+        "p015_1",
+        "p015_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p015_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p015_1",
+        "p015_2",
+        "p015_3",
+        "p015_4",
+        "p008_1",
+        "p008_4",
+        "p014_5",
+        "p009_2",
+        "p008_2",
+        "p001_2"
+      ]
+    },
+    {
+      "query_id": "q016",
+      "query_text": "预约了医院门诊但去不了了，怎么取消？",
+      "gold_ids": [
+        "p016_1",
+        "p016_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p016_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p016_2",
+        "p016_1",
+        "p016_3",
+        "p013_2",
+        "p003_4",
+        "p019_2",
+        "p016_4",
+        "p020_2",
+        "p014_1",
+        "p013_1"
+      ]
+    },
+    {
+      "query_id": "q017",
+      "query_text": "银行卡找不到了，我现在应该先做什么？",
+      "gold_ids": [
+        "p017_1",
+        "p017_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p017_3",
+      "hard_negative_rank": 7,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p017_1",
+        "p017_2",
+        "p017_4",
+        "p018_1",
+        "p018_3",
+        "p018_2",
+        "p017_3",
+        "p002_1",
+        "p010_4",
+        "p005_4"
+      ]
+    },
+    {
+      "query_id": "q018",
+      "query_text": "钱已经转出去了，对方一直没收到是什么情况？",
+      "gold_ids": [
+        "p018_1",
+        "p018_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p018_3",
+      "hard_negative_rank": 3,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p018_1",
+        "p018_2",
+        "p018_3",
+        "p004_2",
+        "p018_4",
+        "p004_1",
+        "p003_3",
+        "p010_1",
+        "p017_1",
+        "p010_2"
+      ]
+    },
+    {
+      "query_id": "q019",
+      "query_text": "行程取消了，已经买好的火车票怎么退？",
+      "gold_ids": [
+        "p019_1",
+        "p019_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p019_3",
+      "hard_negative_rank": 6,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p019_1",
+        "p019_2",
+        "p013_2",
+        "p004_4",
+        "p020_2",
+        "p019_3",
+        "p003_4",
+        "p016_1",
+        "p019_4",
+        "p004_1"
+      ]
+    },
+    {
+      "query_id": "q020",
+      "query_text": "出差住完酒店以后，住宿发票在哪里申请？",
+      "gold_ids": [
+        "p020_1",
+        "p020_2"
+      ],
+      "gold_ranks": [
+        1,
+        2
+      ],
+      "first_gold_rank": 1,
+      "hard_negative_id": "p020_3",
+      "hard_negative_rank": null,
+      "metrics": {
+        "recall_at_1": 0.5,
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "hit_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "hit_at_10": 1.0,
+        "reciprocal_rank_at_10": 1.0
+      },
+      "top10_ids": [
+        "p020_1",
+        "p020_2",
+        "p020_4",
+        "p019_5",
+        "p005_2",
+        "p005_1",
+        "p019_4",
+        "p019_2",
+        "p019_1",
+        "p019_3"
+      ]
+    }
+  ]
+}

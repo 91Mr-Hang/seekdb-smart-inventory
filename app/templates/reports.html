@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}统计报表 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}分析 / 统计报表{% endblock %}
+{% block page_title %}统计报表{% endblock %}
+{% block content %}
+{% set s = data.summary %}
+<section class="page-heading">
+  <div><p class="muted">以下数字来自业务表的 JOIN 与聚合查询，不是前端写死的展示数据。展开每张卡片下方可查看对应 SQL。</p></div>
+  <span class="badge badge-neutral">{{ data.monthly[0].month }} — {{ data.monthly[-1].month }}</span>
+</section>
+
+<section class="kpi-grid report-kpis">
+  <article class="kpi-card"><div class="kpi-top"><span>在售 SKU</span><span class="kpi-icon">{{ ui.icon('box') }}</span></div><div class="kpi-value">{{ s.product_count }}</div><div class="kpi-foot">覆盖 {{ data.categories|length }} 个分类</div></article>
+  <article class="kpi-card"><div class="kpi-top"><span>库存总量</span><span class="kpi-icon icon-teal">{{ ui.icon('layers') }}</span></div><div class="kpi-value">{{ s.stock_qty|num }}<small>件</small></div><div class="kpi-foot">低库存 {{ s.low_count }} 款 · 缺货 {{ s.out_count }} 款</div></article>
+  <article class="kpi-card"><div class="kpi-top"><span>库存成本</span><span class="kpi-icon icon-amber">{{ ui.icon('chart') }}</span></div><div class="kpi-value">¥{{ s.cost_value|money }}</div><div class="kpi-foot">按成本价计算</div></article>
+  <article class="kpi-card"><div class="kpi-top"><span>语义检索</span><span class="kpi-icon icon-rose">{{ ui.icon('sparkles') }}</span></div><div class="kpi-value">{{ data.search_stats.total }}<small>次</small></div><div class="kpi-foot">平均 {{ data.search_stats.avg_latency }} ms · {{ data.search_stats.zero_results }} 次零结果</div></article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="card chart-card">
+    <div class="card-head"><div><div class="eyebrow">MONTHLY FLOW</div><h3>近 6 个月出入库</h3></div><div class="legend"><span><i class="legend-in"></i>入库</span><span><i class="legend-out"></i>出库</span></div></div>
+    <div class="bar-chart tall">
+      {% for m in data.monthly %}
+      <div class="bar-group">
+        <div class="bar-pair">
+          <div class="bar bar-in" style="height: {{ (m.inbound_qty / data.max_flow * 100)|round(0, 'floor') }}%" title="{{ m.month }} 入库 {{ m.inbound_qty }}"></div>
+          <div class="bar bar-out" style="height: {{ (m.outbound_qty / data.max_flow * 100)|round(0, 'floor') }}%" title="{{ m.month }} 出库 {{ m.outbound_qty }}"></div>
+        </div>
+        <span class="bar-label">{{ m.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <details class="sql-details"><summary>查看月度聚合 SQL</summary><pre>SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+       SUM(CASE WHEN movement_type='in' THEN quantity ELSE 0 END) AS inbound_qty,
+       SUM(CASE WHEN movement_type='out' THEN quantity ELSE 0 END) AS outbound_qty
+FROM stock_movements
+GROUP BY DATE_FORMAT(created_at, '%Y-%m');</pre></details>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><div class="eyebrow">CATEGORY VALUE</div><h3>分类库存与预警</h3></div></div>
+    <div class="table-wrap">
+      <table class="data-table compact">
+        <thead><tr><th>分类</th><th>SKU</th><th>库存</th><th class="align-right">成本值</th><th>预警</th></tr></thead>
+        <tbody>
+        {% for c in data.categories %}
+        <tr><td><strong>{{ c.category_name }}</strong></td><td>{{ c.product_count }}</td><td>{{ c.stock_qty|num }}</td><td class="align-right">¥{{ c.stock_cost_value|money }}</td><td>{% if c.low_stock_count %}<span class="badge badge-warning">{{ c.low_stock_count }} 款</span>{% else %}<span class="badge badge-success">正常</span>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <details class="sql-details"><summary>查看多表 LEFT JOIN + GROUP BY</summary><pre>SELECT c.name, COUNT(p.id), SUM(p.stock),
+       SUM(p.cost_price * p.stock) AS stock_cost_value,
+       SUM(CASE WHEN p.stock &lt;= p.safety_stock THEN 1 ELSE 0 END) AS low_stock_count
+FROM categories c LEFT JOIN products p ON p.category_id = c.id
+GROUP BY c.id, c.name;</pre></details>
+  </section>
+</div>
+
+<div class="dashboard-grid lower">
+  <section class="card">
+    <div class="card-head"><div><div class="eyebrow">SUPPLIER PERFORMANCE</div><h3>供应商采购汇总</h3></div></div>
+    <div class="table-wrap">
+      <table class="data-table compact">
+        <thead><tr><th>供应商</th><th>状态</th><th>采购单</th><th class="align-right">已入库金额</th><th>最近入库</th></tr></thead>
+        <tbody>
+        {% for sp in data.suppliers %}
+        <tr><td><div class="stacked"><strong>{{ sp.supplier_name }}</strong><small class="mono">{{ sp.code }}</small></div></td><td><span class="badge {{ 'badge-success' if sp.status == 'active' else 'badge-neutral' }}">{{ '合作中' if sp.status == 'active' else '停用' }}</span></td><td>{{ sp.po_count }}</td><td class="align-right"><strong>¥{{ sp.received_amount|money }}</strong></td><td class="muted">{{ sp.last_received_at|date }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><div class="eyebrow">TOP OUTBOUND</div><h3>出库数量 Top 8</h3></div></div>
+    <div class="ranking-list">
+      {% for p in data.top_outbound %}
+      <div class="ranking-row">
+        <span class="rank-number">{{ loop.index }}</span>
+        <div class="ranking-copy"><strong>{{ p.name }}</strong><span>{{ p.sku }} · {{ p.category_name }}</span></div>
+        <div class="ranking-value"><strong>{{ p.out_qty }}</strong><small>{{ p.unit }}</small></div>
+      </div>
+      {% endfor %}
+    </div>
+    <details class="sql-details"><summary>查看 JOIN + 聚合 + 排序</summary><pre>SELECT p.sku, p.name, SUM(m.quantity) AS out_qty,
+       SUM(m.quantity * m.unit_price) AS out_amount
+FROM stock_movements m
+JOIN products p ON p.id = m.product_id
+WHERE m.movement_type = 'out'
+GROUP BY p.id, p.sku, p.name
+ORDER BY out_qty DESC LIMIT 8;</pre></details>
+  </section>
+</div>
+
+<div class="dashboard-grid lower">
+  <section class="card">
+    <div class="card-head"><div><div class="eyebrow">SEARCH QUALITY</div><h3>智能检索使用情况</h3></div><span class="badge badge-info">{{ data.search_stats.total }} 次</span></div>
+    <div class="search-stat-grid">
+      <div><span>平均耗时</span><strong>{{ data.search_stats.avg_latency }}<small>ms</small></strong></div>
+      <div><span>最大耗时</span><strong>{{ data.search_stats.max_latency }}<small>ms</small></strong></div>
+      <div><span>零结果</span><strong>{{ data.search_stats.zero_results }}<small>次</small></strong></div>
+    </div>
+    <div class="top-query-list">
+      {% for q in data.search_stats.top_queries %}
+      <div class="top-query"><span>“{{ q.query_text }}”</span><strong>{{ q.times }} 次</strong><small>平均 {{ q.avg_results|round(1) }} 个结果</small></div>
+      {% else %}<div class="muted small">还没有检索日志。</div>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><div class="eyebrow">LOW STOCK LIST</div><h3>低库存清单</h3></div><a class="link-arrow" href="{{ url_for('main.product_list', stock='low') }}">去处理 {{ ui.icon('arrow-right') }}</a></div>
+    <div class="table-wrap">
+      <table class="data-table compact">
+        <thead><tr><th>商品</th><th>库存</th><th>安全库存</th><th>状态</th></tr></thead>
+        <tbody>
+        {% for p in data.low_stock %}
+        <tr><td><a class="table-link" href="{{ url_for('main.product_detail', product_id=p.id) }}">{{ p.name }}</a><small class="muted">{{ p.sku }}</small></td><td><strong>{{ p.stock }}</strong> {{ p.unit }}</td><td>{{ p.safety_stock }}</td><td>{{ ui.stock_badge(p.stock_status) }}</td></tr>
+        {% else %}<tr><td colspan="4" class="muted">没有低库存商品。</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

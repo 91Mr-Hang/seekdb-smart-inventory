@@ -1,0 +1,88 @@
+{# Reusable UI fragments.  Kept dependency-free for offline classroom use. #}
+{% macro icon(name, cls='icon') -%}
+<svg class="{{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro stock_badge(status, stock=None, safety=None, unit='件') -%}
+{% if status == 'out' %}
+<span class="badge badge-danger"><span class="dot"></span>缺货</span>
+{% elif status == 'low' %}
+<span class="badge badge-warning"><span class="dot"></span>低库存{% if stock is not none %} · {{ stock }}{{ unit }}{% endif %}</span>
+{% else %}
+<span class="badge badge-success"><span class="dot"></span>正常{% if stock is not none %} · {{ stock }}{{ unit }}{% endif %}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% if status == 'on_sale' %}
+<span class="badge badge-success">在售</span>
+{% elif status == 'off_sale' %}
+<span class="badge badge-neutral">已下架</span>
+{% elif status == 'draft' %}
+<span class="badge badge-info">草稿</span>
+{% elif status == 'received' %}
+<span class="badge badge-success">已入库</span>
+{% elif status == 'cancelled' %}
+<span class="badge badge-neutral">已取消</span>
+{% else %}
+<span class="badge badge-neutral">{{ status }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro movement_badge(kind) -%}
+{% if kind == 'in' %}
+<span class="movement-pill movement-in"><span>↓</span> 入库</span>
+{% else %}
+<span class="movement-pill movement-out"><span>↑</span> 出库</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro pagination(result, endpoint) -%}
+{% if result.pages and result.pages > 1 %}
+{% set args = request.args.to_dict() %}
+<nav class="pagination" aria-label="分页">
+  {% if result.page > 1 %}
+    {% set _ = args.update({'page': result.page - 1}) %}
+    <a class="page-btn" href="{{ url_for(endpoint, **args) }}" aria-label="上一页">‹</a>
+  {% else %}
+    <span class="page-btn disabled">‹</span>
+  {% endif %}
+  {% set start = [1, result.page - 2] | max %}
+  {% set end = [result.pages, result.page + 2] | min %}
+  {% if start > 1 %}
+    {% set _ = args.update({'page': 1}) %}
+    <a class="page-btn" href="{{ url_for(endpoint, **args) }}">1</a>
+    {% if start > 2 %}<span class="page-ellipsis">…</span>{% endif %}
+  {% endif %}
+  {% for p in range(start, end + 1) %}
+    {% set _ = args.update({'page': p}) %}
+    <a class="page-btn {% if p == result.page %}active{% endif %}" href="{{ url_for(endpoint, **args) }}">{{ p }}</a>
+  {% endfor %}
+  {% if end < result.pages %}
+    {% if end < result.pages - 1 %}<span class="page-ellipsis">…</span>{% endif %}
+    {% set _ = args.update({'page': result.pages}) %}
+    <a class="page-btn" href="{{ url_for(endpoint, **args) }}">{{ result.pages }}</a>
+  {% endif %}
+  {% if result.page < result.pages %}
+    {% set _ = args.update({'page': result.page + 1}) %}
+    <a class="page-btn" href="{{ url_for(endpoint, **args) }}" aria-label="下一页">›</a>
+  {% else %}
+    <span class="page-btn disabled">›</span>
+  {% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro empty_state(title, text, icon_name='box') -%}
+<div class="empty-state">
+  <div class="empty-icon">{{ icon(icon_name) }}</div>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+</div>
+{%- endmacro %}
+
+{% macro product_thumb(item, size='md') -%}
+<div class="product-thumb product-thumb-{{ size }}">
+  <img src="{{ item.image_url or '/static/products/default.svg' }}" alt="{{ item.name }}" loading="lazy">
+</div>
+{%- endmacro %}

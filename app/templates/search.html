@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}智能找货 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}SeekDB / 语义检索{% endblock %}
+{% block page_title %}智能找货{% endblock %}
+{% block content %}
+<section class="search-hero">
+  <div class="search-hero-orb orb-one"></div>
+  <div class="search-hero-orb orb-two"></div>
+  <div class="search-hero-copy">
+    <div class="pill pill-glass">{{ ui.icon('sparkles') }} BGE 中文向量 + SeekDB HNSW</div>
+    <h2>描述你想找的东西，<br><span>不用记住它叫什么。</span></h2>
+    <p>系统会把你的描述编码成 512 维向量，在在售商品的标题和简介中做语义召回；价格、库存、分类仍然从业务表实时读取。</p>
+  </div>
+
+  <form class="search-box" method="get" action="{{ url_for('main.search') }}" data-search-form>
+    <div class="search-input-wrap">
+      {{ ui.icon('search') }}
+      <input type="search" name="q" value="{{ q }}" maxlength="100" autofocus
+             placeholder="例如：适合宿舍使用的便携小台灯" aria-label="自然语言检索">
+      <button class="btn btn-primary" type="submit">{{ ui.icon('sparkles') }} 找一找</button>
+    </div>
+    <div class="search-filters">
+      <select name="category_id" aria-label="分类">
+        <option value="">全部分类</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if form.category_id|string == c.id|string %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <label class="inline-check"><input type="checkbox" name="in_stock" value="1" {% if form.in_stock %}checked{% endif %}> 只看有货</label>
+      <div class="price-inline"><span>¥</span><input type="number" name="max_price" min="0" step="0.01" value="{{ form.max_price }}" placeholder="最高价"></div>
+      <span class="search-filter-hint">{{ ui.icon('shield') }} 仅检索当前账号有权查看的在售商品</span>
+    </div>
+  </form>
+
+  {% if not q %}
+  <div class="search-suggest">
+    <span>试试这样问</span>
+    {% for s in suggested[:5] %}
+    <a href="{{ url_for('main.search', q=s) }}">{{ s }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{% if error %}
+<div class="inline-alert inline-alert-error">{{ ui.icon('alert') }} {{ error }}</div>
+{% endif %}
+
+{% if results %}
+<section class="search-result-head">
+  <div>
+    <div class="eyebrow">SEARCH RESULT</div>
+    <h3>找到 <strong>{{ results.count }}</strong> 个相关商品</h3>
+    <p class="muted">“{{ results.query }}” · {{ results.latency_ms }} ms · {{ results.mode_label }}</p>
+  </div>
+  <div class="search-result-stats">
+    <div><span>召回</span><strong>Top {{ results.count }}</strong></div>
+    <div><span>向量维度</span><strong>512</strong></div>
+    <div><span>距离度量</span><strong>L2</strong></div>
+  </div>
+</section>
+
+{% if results.rows %}
+<div class="search-grid">
+  {% for item in results.rows %}
+  <article class="search-card">
+    <div class="search-card-media">
+      <img src="{{ item.image_url or '/static/products/default.svg' }}" alt="{{ item.name }}">
+      <span class="rank-badge rank-{{ item.rank }}">#{{ item.rank }}</span>
+      <span class="match-label">{{ item.rank_label }}</span>
+    </div>
+    <div class="search-card-body">
+      <div class="search-card-top">
+        <span class="category-chip">{{ item.category_icon }} {{ item.category_name }}</span>
+        <span class="badge badge-{{ item.stock_tone }}">{{ item.stock_label }}</span>
+      </div>
+      <h3><a href="{{ url_for('main.product_detail', product_id=item.id) }}">{{ item.name }}</a></h3>
+      <p>{{ (item.description or '暂无简介')|truncate(88, True, '…') }}</p>
+      <div class="search-card-price"><strong>¥{{ item.price|money }}</strong><span>/ {{ item.unit }}</span><small>{{ item.supplier_name }}</small></div>
+      <div class="similarity-meter">
+        <div class="similarity-meter-head"><span>语义相似度</span><strong>{{ item.similarity_pct }}%</strong></div>
+        <div class="progress"><span style="width: {{ item.similarity_pct }}%"></span></div>
+        <div class="similarity-meter-foot"><span>L2 距离 {{ item.distance }}</span><span>库存 {{ item.stock }} {{ item.unit }}</span></div>
+      </div>
+      <a class="search-card-link" href="{{ url_for('main.product_detail', product_id=item.id) }}">查看商品与库存 {{ ui.icon('arrow-right') }}</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<div class="search-explainer card">
+  <div class="search-explainer-icon">{{ ui.icon('brain') }}</div>
+  <div>
+    <h4>这不是关键词匹配</h4>
+    <p>关键词检索只会找“台灯”三个字；语义检索会把“宿舍、便携、不占地方、看书”这些意图编码进向量，因此即使商品名没有出现“便携”，也可能被召回。相似度是归一化向量上的余弦值换算，只用于排序参考，不是概率。</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('main.product_list') }}">回到商品目录</a>
+</div>
+{% else %}
+  {{ ui.empty_state('没有找到匹配商品', '换一种更具体的描述，或放宽价格 / 分类筛选。', 'search') }}
+{% endif %}
+{% elif not q %}
+<div class="search-discovery">
+  <div class="discovery-head">
+    <div><div class="eyebrow">HOW IT WORKS</div><h3>一句自然语言，经过三步变成商品结果</h3></div>
+  </div>
+  <div class="discovery-steps">
+    <div class="discovery-step"><span>01</span><div class="step-icon">{{ ui.icon('brain') }}</div><h4>理解描述</h4><p>BGE 模型把中文查询编码成 512 维语义向量，近义词、场景和口语表达都能被捕捉。</p></div>
+    <div class="discovery-step"><span>02</span><div class="step-icon">{{ ui.icon('database') }}</div><h4>向量召回</h4><p>SeekDB 在商品 embedding 的 HNSW 索引上按 L2 距离召回 Top-K，同时用 SQL 过滤在售状态。</p></div>
+    <div class="discovery-step"><span>03</span><div class="step-icon">{{ ui.icon('box') }}</div><h4>关联业务</h4><p>结果回到商品表读取价格、库存、分类和供应商，展示的是可下单、可补货的真实数据。</p></div>
+  </div>
+  <div class="suggest-grid">
+    {% for s in suggested %}
+    <a class="suggest-card" href="{{ url_for('main.search', q=s) }}">
+      <span class="suggest-icon">{{ ui.icon('sparkles') }}</span>
+      <strong>{{ s }}</strong>
+      <small>点击用这句描述检索 {{ ui.icon('arrow-right') }}</small>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

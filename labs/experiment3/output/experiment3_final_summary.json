@@ -1,0 +1,222 @@
+{
+  "experiment": "SeekDB Experiment 3 - Chinese Semantic Query",
+  "implementation": "BGE-small-zh-v1.5 ONNX + pyseekdb HNSW Collection",
+  "dataset": {
+    "query_count": 20,
+    "passage_count": 100,
+    "gold_passages_per_query": 2,
+    "query_variants": 3,
+    "total_variant_queries": 60,
+    "roles": [
+      "gold_primary",
+      "gold_paraphrase",
+      "hard_negative",
+      "topic_negative",
+      "easy_negative"
+    ]
+  },
+  "build": {
+    "collection": "semantic_passages",
+    "dimension": 512,
+    "count": 100,
+    "embedding_seconds": 0.7076,
+    "write_seconds": 0.0979,
+    "refresh_seconds": 0.0103,
+    "refresh": "ok",
+    "norm_min": 0.9999999403953552,
+    "norm_max": 1.0000001192092896,
+    "norm_mean": 1.0
+  },
+  "original_semantic_metrics": {
+    "recall_at_1": 0.5,
+    "hit_at_1": 1.0,
+    "recall_at_3": 0.975,
+    "hit_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "hit_at_5": 1.0,
+    "recall_at_10": 1.0,
+    "hit_at_10": 1.0,
+    "mrr_at_10": 1.0
+  },
+  "hard_negative_analysis": {
+    "top10_count": 19,
+    "top10_rate": 0.95,
+    "before_first_gold_count": 0,
+    "average_rank_when_retrieved": 4.631578947368421
+  },
+  "paraphrase_metrics": {
+    "original": {
+      "recall_at_1": 0.5,
+      "hit_at_1": 1.0,
+      "recall_at_3": 0.975,
+      "hit_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "hit_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 1.0
+    },
+    "colloquial": {
+      "recall_at_1": 0.5,
+      "hit_at_1": 1.0,
+      "recall_at_3": 0.95,
+      "hit_at_3": 1.0,
+      "recall_at_5": 0.975,
+      "hit_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 1.0
+    },
+    "semantic_rewrite": {
+      "recall_at_1": 0.4,
+      "hit_at_1": 0.8,
+      "recall_at_3": 0.95,
+      "hit_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "hit_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 0.9
+    }
+  },
+  "error_summary": {
+    "semantic_top1_miss_count": 4,
+    "semantic_recall3_incomplete_count": 2,
+    "colloquial_recall5_incomplete_count": 1
+  },
+  "error_examples": [
+    {
+      "query_id": "q001",
+      "original_query": "我忘记登录密码了，应该怎么办？",
+      "rewrite_query": "我现在无法进入自己的账户，也记不住之前设置的登录凭证，怎样恢复访问？",
+      "gold_ranks": [
+        2,
+        3
+      ],
+      "top1_id": "p002_1",
+      "top1_text": "账户因多次输入错误密码被锁定后，可以等待自动解锁或通过身份验证申请恢复。",
+      "top1_role": "gold_primary",
+      "top1_source_query_id": "q002",
+      "is_own_hard_negative": false
+    },
+    {
+      "query_id": "q004",
+      "original_query": "退货已经寄回去了，为什么钱还没退回来？",
+      "rewrite_query": "退回的商品已经发出，但支付金额一直没有返还，需要检查什么？",
+      "gold_ranks": [
+        2,
+        4
+      ],
+      "top1_id": "p003_3",
+      "top1_text": "商品退回仓库并完成检查后，退款通常会原路返回支付账户。",
+      "top1_role": "hard_negative",
+      "top1_source_query_id": "q003",
+      "is_own_hard_negative": false
+    },
+    {
+      "query_id": "q005",
+      "original_query": "买完东西以后在哪里开电子发票？",
+      "rewrite_query": "购买完成以后需要报销凭证，怎样申请线上开具的发票？",
+      "gold_ranks": [
+        2,
+        3
+      ],
+      "top1_id": "p020_2",
+      "top1_text": "退房后如需报销凭证，可在住宿订单中提交开票信息并申请电子发票。",
+      "top1_role": "gold_paraphrase",
+      "top1_source_query_id": "q020",
+      "is_own_hard_negative": false
+    },
+    {
+      "query_id": "q016",
+      "original_query": "预约了医院门诊但去不了了，怎么取消？",
+      "rewrite_query": "已经安排好的门诊就诊无法按时参加，应通过什么方式撤销预约？",
+      "gold_ranks": [
+        2,
+        3
+      ],
+      "top1_id": "p016_3",
+      "top1_text": "门诊预约成功后，可以在预约记录中查看就诊时间和科室。",
+      "top1_role": "hard_negative",
+      "top1_source_query_id": "q016",
+      "is_own_hard_negative": true
+    }
+  ],
+  "lexical_metrics": {
+    "original": {
+      "recall_at_1": 0.3,
+      "hit_at_1": 0.6,
+      "recall_at_3": 0.675,
+      "hit_at_3": 0.9,
+      "recall_at_5": 0.85,
+      "hit_at_5": 0.95,
+      "recall_at_10": 0.9,
+      "hit_at_10": 0.95,
+      "mrr_at_10": 0.7458333333333333
+    },
+    "colloquial": {
+      "recall_at_1": 0.3,
+      "hit_at_1": 0.6,
+      "recall_at_3": 0.45,
+      "hit_at_3": 0.65,
+      "recall_at_5": 0.55,
+      "hit_at_5": 0.7,
+      "recall_at_10": 0.725,
+      "hit_at_10": 0.8,
+      "mrr_at_10": 0.6493055555555556
+    },
+    "semantic_rewrite": {
+      "recall_at_1": 0.375,
+      "hit_at_1": 0.75,
+      "recall_at_3": 0.625,
+      "hit_at_3": 1.0,
+      "recall_at_5": 0.775,
+      "hit_at_5": 1.0,
+      "recall_at_10": 0.875,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 0.8583333333333334
+    }
+  },
+  "semantic_metrics_for_comparison": {
+    "original": {
+      "recall_at_1": 0.5,
+      "hit_at_1": 1.0,
+      "recall_at_3": 0.975,
+      "hit_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "hit_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 1.0
+    },
+    "colloquial": {
+      "recall_at_1": 0.5,
+      "hit_at_1": 1.0,
+      "recall_at_3": 0.95,
+      "hit_at_3": 1.0,
+      "recall_at_5": 0.975,
+      "hit_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 1.0
+    },
+    "semantic_rewrite": {
+      "recall_at_1": 0.4,
+      "hit_at_1": 0.8,
+      "recall_at_3": 0.95,
+      "hit_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "hit_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "hit_at_10": 1.0,
+      "mrr_at_10": 0.9
+    }
+  },
+  "comparison_summary": {
+    "semantic_better_first_gold_rank_count": 19,
+    "lexical_better_first_gold_rank_count": 1,
+    "same_first_gold_rank_count": 40,
+    "semantic_top1_only_success_count": 18,
+    "lexical_top1_only_success_count": 1
+  }
+}

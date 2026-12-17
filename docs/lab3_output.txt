@@ -1,0 +1,50 @@
+========================================================================
+SeekDB 实验3：中文语义查询在商品库存系统中的应用
+模型：BAAI/bge-small-zh-v1.5（ONNX，CLS pooling + L2 normalize）
+距离：L2；归一化向量上 cosine = 1 - d^2 / 2
+========================================================================
+
+Query：适合宿舍使用的便携小台灯
+耗时：839.2 ms（含查询向量编码）
+  1. DORM-001  轻量折叠护眼台灯  category=宿舍生活 price=¥89.00 stock=18盏  L2=0.8355  cos≈65.1%
+  2. DIGI-008  显示器挂灯  category=数码配件 price=¥149.00 stock=8盏  L2=0.9619  cos≈53.7%
+  3. DORM-002  磁吸酷毙灯  category=宿舍生活 price=¥49.00 stock=6盏  L2=0.9645  cos≈53.5%
+  4. DORM-004  迷你加湿器  category=宿舍生活 price=¥69.00 stock=12台  L2=0.9713  cos≈52.8%
+  5. DORM-007  遮光床帘  category=宿舍生活 price=¥129.00 stock=4套  L2=0.9831  cos≈51.7%
+
+Query：给手机和电脑一起快充的充电头
+耗时：35.7 ms（含查询向量编码）
+  1. DIGI-001  65W 氮化镓充电器  category=数码配件 price=¥129.00 stock=22个  L2=0.8107  cos≈67.1%
+  2. DIGI-003  三合一无线充电支架  category=数码配件 price=¥199.00 stock=14个  L2=0.9285  cos≈56.9%
+  3. DIGI-002  磁吸无线充电宝  category=数码配件 price=¥159.00 stock=7个  L2=0.9683  cos≈53.1%
+  4. DIGI-005  七合一扩展坞  category=数码配件 price=¥179.00 stock=11个  L2=0.9973  cos≈50.3%
+  5. DIGI-004  编织快充数据线  category=数码配件 price=¥29.00 stock=60根  L2=1.0263  cos≈47.3%
+
+Query：久坐腰疼，想买个靠垫
+耗时：37.3 ms（含查询向量编码）
+  1. CARE-002  人体工学腰靠  category=健康护理 price=¥89.00 stock=12个  L2=0.8022  cos≈67.8%
+  2. CARE-005  防滑瑜伽垫  category=健康护理 price=¥79.00 stock=17张  L2=0.9269  cos≈57.0%
+  3. CARE-001  颈椎按摩仪  category=健康护理 price=¥199.00 stock=6台  L2=0.9765  cos≈52.3%
+  4. CARE-004  折叠泡脚桶  category=健康护理 price=¥99.00 stock=10个  L2=1.0471  cos≈45.2%
+  5. DORM-006  可折叠床上书桌  category=宿舍生活 price=¥79.00 stock=9张  L2=1.0549  cos≈44.4%
+
+Query：清理床单和外套上的头发
+耗时：57.5 ms（含查询向量编码）
+  1. CLEAN-001 可撕粘毛滚筒  category=清洁收纳 price=¥19.90 stock=45个  L2=0.9828  cos≈51.7%
+  2. CLEAN-003 免手洗平板拖把  category=清洁收纳 price=¥89.00 stock=13把  L2=1.1101  cos≈38.4%
+  3. DIGI-004  编织快充数据线  category=数码配件 price=¥29.00 stock=60根  L2=1.1117  cos≈38.2%
+  4. DORM-007  遮光床帘  category=宿舍生活 price=¥129.00 stock=4套  L2=1.1167  cos≈37.7%
+  5. CLEAN-007 真空压缩袋  category=清洁收纳 price=¥29.00 stock=40套  L2=1.1189  cos≈37.4%
+
+Query：冬天在宿舍随时喝热水
+耗时：55.0 ms（含查询向量编码）
+  1. KITCH-005 恒温马克杯  category=厨房小电 price=¥139.00 stock=9个  L2=0.9448  cos≈55.4%
+  2. KITCH-001 便携电热水杯  category=厨房小电 price=¥129.00 stock=15个  L2=0.9601  cos≈53.9%
+  3. KITCH-002 双层保温饭盒  category=厨房小电 price=¥79.00 stock=24个  L2=1.0117  cos≈48.8%
+  4. CARE-004  折叠泡脚桶  category=健康护理 price=¥99.00 stock=10个  L2=1.0269  cos≈47.3%
+  5. KITCH-006 316 不锈钢保温壶  category=厨房小电 price=¥109.00 stock=11个  L2=1.0459  cos≈45.3%
+
+说明：相似度是向量余弦的换算值，只用于排序参考，不是概率。
+关键词检索只看字面重合；语义检索能召回“宿舍/床头/不占地方”等同义或场景表达。
+
+输出已保存：E:\output\seekdb\smart_inventory\docs\lab3_output.txt

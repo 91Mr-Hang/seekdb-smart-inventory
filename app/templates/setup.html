@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}初始化数据库 · {{ app_name }}{% endblock %}
+{% block body_class %}setup-page{% endblock %}
+{% block public_content %}
+<div class="setup-shell">
+  <div class="setup-card">
+    <div class="setup-icon">{{ ui.icon('database') }}</div>
+    <div class="pill pill-soft">{{ ui.icon('alert') }} 数据库尚未就绪</div>
+    <h1>先初始化 SeekDB 数据库</h1>
+    <p>应用已经启动，但还没有找到 <code>smart_inventory</code> 数据库。请在项目根目录执行：</p>
+    <pre class="command-block"><code>python init_db.py</code></pre>
+    <p>初始化会创建表、写入 40 款商品和演示流水，并用 BGE 生成 512 维语义向量。完成后刷新本页即可登录。</p>
+    {% if error %}<div class="inline-alert inline-alert-warning">{{ ui.icon('alert') }} {{ error|safe }}</div>{% endif %}
+    <div class="setup-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.login') }}">已初始化，去登录</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.setup') }}">重新检查</a>
+    </div>
+    <p class="setup-foot">演示账号：admin / Admin@123 · operator / Oper@123 · viewer / View@123</p>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="setup-shell">
+  <div class="setup-card">
+    <div class="setup-icon">{{ ui.icon('database') }}</div>
+    <h1>数据库尚未就绪</h1>
+    <p>请在项目根目录执行 <code>python init_db.py</code>，然后刷新页面。</p>
+    {% if error %}<div class="inline-alert inline-alert-warning">{{ error|safe }}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

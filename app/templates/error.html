@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ status }} · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}系统 / 请求未完成{% endblock %}
+{% block page_title %}访问受限{% endblock %}
+{% block body_class %}error-page{% endblock %}
+{% block public_content %}
+<div class="error-shell">
+  <div class="error-code">{{ status }}</div>
+  <div class="error-card">
+    <div class="error-icon">{{ ui.icon('alert') }}</div>
+    <h1>{{ message }}</h1>
+    {% if detail %}<p class="error-detail">{{ detail }}</p>{% endif %}
+    <div class="error-actions">
+      {% if current_user %}
+      <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">回到工作台</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.search') }}">智能找货</a>
+      {% else %}
+      <a class="btn btn-primary" href="{{ url_for('main.login') }}">返回登录</a>
+      {% endif %}
+    </div>
+    <p class="error-note">如果问题持续出现，请查看终端日志或运行 <code>python init_db.py</code> 检查数据库状态。</p>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="error-shell">
+  <div class="error-code">{{ status }}</div>
+  <div class="error-card">
+    <div class="error-icon">{{ ui.icon('alert') }}</div>
+    <h1>{{ message }}</h1>
+    {% if detail %}<p class="error-detail">{{ detail }}</p>{% endif %}
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">回到工作台</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.search') }}">智能找货</a>
+    </div>
+    <p class="error-note">如果问题持续出现，请查看终端日志或运行 <code>python init_db.py</code> 检查数据库状态。</p>
+  </div>
+</div>
+{% endblock %}

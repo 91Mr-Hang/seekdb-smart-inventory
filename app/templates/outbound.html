@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}销售出库 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}库存业务 / 销售出库{% endblock %}
+{% block page_title %}销售出库{% endblock %}
+{% block content %}
+{% set selected_id = form.product_id or request.args.get('product_id', '') %}
+<section class="page-heading">
+  <div><p class="muted">出库会在一个事务中锁定商品行、校验库存、扣减数量并写入流水。库存不足时整个操作回滚。</p></div>
+  <a class="btn btn-ghost" href="{{ url_for('main.inbound_new') }}">{{ ui.icon('download') }} 去采购入库</a>
+</section>
+
+<div class="outbound-grid">
+  <section class="card outbound-card">
+    <div class="card-head">
+      <div><div class="eyebrow">NEW OUTBOUND</div><h3>创建出库单</h3></div>
+      <span class="badge badge-info">事务保护</span>
+    </div>
+    {% if error %}<div class="inline-alert inline-alert-error">{{ ui.icon('alert') }} {{ error }}</div>{% endif %}
+    <form method="post" data-outbound-form>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label class="field">
+        <span>选择商品 <em>*</em></span>
+        <select name="product_id" id="outbound-product" required>
+          <option value="">请选择在售商品</option>
+          {% for p in products %}
+          <option value="{{ p.id }}" data-stock="{{ p.stock }}" data-unit="{{ p.unit }}" data-price="{{ p.price }}"
+                  {% if selected_id|string == p.id|string %}selected{% endif %}>{{ p.sku }} · {{ p.name }} · 库存 {{ p.stock }} {{ p.unit }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="form-grid two">
+        <label class="field">
+          <span>出库数量 <em>*</em></span>
+          <input type="number" name="quantity" id="outbound-qty" value="{{ form.quantity or 1 }}" min="1" max="100000" step="1" required>
+        </label>
+        <label class="field">
+          <span>销售单价</span>
+          <div class="input-readonly"><strong id="outbound-price">—</strong><span>元</span></div>
+          <small class="field-help">售价来自商品档案，出库时写入流水</small>
+        </label>
+      </div>
+      <label class="field">
+        <span>备注</span>
+        <input type="text" name="remark" value="{{ form.remark }}" maxlength="255" placeholder="例如：门店零售 / 线上订单">
+      </label>
+      <div class="stock-preview" id="stock-preview">
+        <div class="stock-preview-icon">{{ ui.icon('layers') }}</div>
+        <div><span>当前可售库存</span><strong id="stock-available">选择商品后显示</strong></div>
+        <div class="stock-preview-after"><span>出库后</span><strong id="stock-after">—</strong></div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">{{ ui.icon('upload') }} 确认出库</button>
+      <p class="form-footnote">{{ ui.icon('shield') }} 服务端使用 <code>SELECT ... FOR UPDATE</code> 锁定商品行，防止并发超卖。</p>
+    </form>
+  </section>
+
+  <aside class="outbound-side">
+    <section class="card tip-card">
+      <div class="tip-icon">{{ ui.icon('alert') }}</div>
+      <h4>异常会被拦截</h4>
+      <p>数量非法、商品下架、库存不足、商品不存在都会在服务端拒绝；数据库还有 <code>stock &gt;= 0</code> 的 CHECK 约束兜底。</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h3>最近出库</h3></div><a class="link-arrow" href="{{ url_for('main.movements', type='out') }}">全部 {{ ui.icon('arrow-right') }}</a></div>
+      <div class="timeline compact">
+        {% for m in recent %}
+        <div class="timeline-item">
+          <div class="timeline-icon movement-out">↑</div>
+          <div class="timeline-copy"><strong>{{ m.name }}</strong><span>{{ m.quantity }} {{ m.unit }} · {{ m.order_no }}</span></div>
+          <time>{{ m.created_at|dt('%m-%d %H:%M') }}</time>
+        </div>
+        {% else %}
+        <div class="muted small">还没有出库记录。</div>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

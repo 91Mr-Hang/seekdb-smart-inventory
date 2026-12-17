@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}审计日志 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}系统 / 审计日志{% endblock %}
+{% block page_title %}审计日志{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="muted">登录、商品变更、采购入库、销售出库等关键动作都会写入审计日志；业务事务失败时审计也会随事务一起回滚。</p></div>
+  <span class="badge badge-neutral">共 {{ result.total }} 条</span>
+</section>
+
+<form class="filter-panel slim" method="get" action="{{ url_for('main.audit_log') }}">
+  <select name="action">
+    <option value="">全部动作</option>
+    {% for key, label in [('LOGIN','登录'),('PRODUCT_CREATE','新建商品'),('PRODUCT_UPDATE','更新商品'),('PRODUCT_OFF_SALE','商品下架'),('PO_CREATE','创建采购单'),('PO_RECEIVE','采购入库'),('PO_CANCEL','取消采购单'),('OUTBOUND','销售出库')] %}
+    <option value="{{ key }}" {% if action == key %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-secondary" type="submit">{{ ui.icon('filter') }} 筛选</button>
+  <a class="btn btn-ghost" href="{{ url_for('main.audit_log') }}">重置</a>
+</form>
+
+<section class="card table-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>时间</th><th>用户</th><th>动作</th><th>对象</th><th>详情</th><th>IP</th></tr></thead>
+      <tbody>
+      {% for log in result.rows %}
+      <tr>
+        <td class="muted nowrap">{{ log.created_at|dt }}</td>
+        <td><div class="user-inline"><span class="avatar avatar-xs">{{ (log.username or '?')|initials }}</span><strong>{{ log.username or '匿名' }}</strong></div></td>
+        <td><span class="action-chip">{{ log.action }}</span></td>
+        <td class="mono">{% if log.entity_type %}{{ log.entity_type }}{% if log.entity_id %}#{{ log.entity_id }}{% endif %}{% else %}—{% endif %}</td>
+        <td class="audit-detail">{{ log.detail or '—' }}</td>
+        <td class="muted mono">{{ log.ip or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">{{ ui.empty_state('还没有审计记录', '登录或执行业务操作后会自动记录。', 'shield') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="muted">第 {{ result.page }} / {{ result.pages }} 页</span>
+    {{ ui.pagination(result, 'main.audit_log') }}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ '编辑商品' if mode == 'edit' else '新建商品' }} · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}商品 / {{ '编辑档案' if mode == 'edit' else '新建档案' }}{% endblock %}
+{% block page_title %}{{ '编辑商品' if mode == 'edit' else '新建商品' }}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <form method="post" class="form-layout" novalidate>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="form-main">
+      <section class="card form-card">
+        <div class="card-head">
+          <div><div class="eyebrow">BASIC INFO</div><h3>商品基本信息</h3></div>
+          <span class="badge badge-neutral">{{ '编辑模式' if mode == 'edit' else '新建模式' }}</span>
+        </div>
+        <div class="form-grid two">
+          <label class="field {% if errors.sku %}has-error{% endif %}">
+            <span>SKU <em>*</em></span>
+            <input type="text" name="sku" value="{{ form.get('sku', '') }}" placeholder="例如 DORM-008"
+                   maxlength="32" required pattern="[A-Za-z0-9][A-Za-z0-9-]{2,31}">
+            {% if errors.sku %}<small class="field-error">{{ errors.sku }}</small>{% else %}<small class="field-help">大写字母、数字和短横线，创建后仍可修改</small>{% endif %}
+          </label>
+          <label class="field {% if errors.name %}has-error{% endif %}">
+            <span>商品名称 <em>*</em></span>
+            <input type="text" name="name" value="{{ form.get('name', '') }}" placeholder="例如 轻量折叠护眼台灯"
+                   maxlength="120" required>
+            {% if errors.name %}<small class="field-error">{{ errors.name }}</small>{% endif %}
+          </label>
+          <label class="field {% if errors.category_id %}has-error{% endif %}">
+            <span>商品分类 <em>*</em></span>
+            <select name="category_id" required>
+              <option value="">请选择分类</option>
+              {% for c in categories %}
+              <option value="{{ c.id }}" {% if form.get('category_id')|string == c.id|string %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.category_id %}<small class="field-error">{{ errors.category_id }}</small>{% endif %}
+          </label>
+          <label class="field {% if errors.supplier_id %}has-error{% endif %}">
+            <span>主供应商 <em>*</em></span>
+            <select name="supplier_id" required>
+              <option value="">请选择供应商</option>
+              {% for s in all_suppliers %}
+              <option value="{{ s.id }}" {% if form.get('supplier_id')|string == s.id|string %}selected{% endif %} {% if s.status != 'active' %}disabled{% endif %}>
+                {{ s.code }} · {{ s.name }}{% if s.status != 'active' %}（已停用）{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+            {% if errors.supplier_id %}<small class="field-error">{{ errors.supplier_id }}</small>{% endif %}
+          </label>
+          <label class="field {% if errors.unit %}has-error{% endif %}">
+            <span>计量单位</span>
+            <input type="text" name="unit" value="{{ form.get('unit', '件') }}" maxlength="16" placeholder="件 / 台 / 套">
+            {% if errors.unit %}<small class="field-error">{{ errors.unit }}</small>{% endif %}
+          </label>
+          <label class="field">
+            <span>当前库存</span>
+            <div class="input-readonly">
+              <strong>{{ product.stock if product else 0 }}</strong>
+              <span>{{ form.get('unit', '件') }}</span>
+            </div>
+            <small class="field-help">库存只能通过采购入库 / 销售出库变更，保证流水可追溯</small>
+          </label>
+        </div>
+        <label class="field {% if errors.description %}has-error{% endif %}">
+          <span>商品简介</span>
+          <textarea name="description" rows="5" maxlength="2000"
+                    placeholder="写清使用场景、材质、卖点。语义检索会读取这段文字，建议用自然语言描述真实需求场景。">{{ form.get('description', '') }}</textarea>
+          <div class="field-row-hint"><small class="field-help">保存时会自动重新计算 512 维 BGE 向量</small><small class="muted"><span data-char-count>0</span>/2000</small></div>
+          {% if errors.description %}<small class="field-error">{{ errors.description }}</small>{% endif %}
+        </label>
+      </section>
+
+      <section class="card form-card">
+        <div class="card-head"><div><div class="eyebrow">PRICING & STOCK</div><h3>价格与库存策略</h3></div></div>
+        <div class="form-grid three">
+          <label class="field {% if errors.price %}has-error{% endif %}">
+            <span>销售价（元）<em>*</em></span>
+            <input type="number" name="price" value="{{ form.get('price', '') }}" min="0" max="999999.99" step="0.01" required>
+            {% if errors.price %}<small class="field-error">{{ errors.price }}</small>{% endif %}
+          </label>
+          <label class="field {% if errors.cost_price %}has-error{% endif %}">
+            <span>成本价（元）<em>*</em></span>
+            <input type="number" name="cost_price" value="{{ form.get('cost_price', '') }}" min="0" max="999999.99" step="0.01" required>
+            {% if errors.cost_price %}<small class="field-error">{{ errors.cost_price }}</small>{% endif %}
+          </label>
+          <label class="field {% if errors.safety_stock %}has-error{% endif %}">
+            <span>安全库存</span>
+            <input type="number" name="safety_stock" value="{{ form.get('safety_stock', 5) }}" min="0" max="1000000" step="1">
+            {% if errors.safety_stock %}<small class="field-error">{{ errors.safety_stock }}</small>{% endif %}
+          </label>
+        </div>
+        <label class="field {% if errors.status %}has-error{% endif %}">
+          <span>上架状态</span>
+          <div class="segmented">
+            <label><input type="radio" name="status" value="on_sale" {% if form.get('status', 'on_sale') == 'on_sale' %}checked{% endif %}><span>在售</span></label>
+            <label><input type="radio" name="status" value="off_sale" {% if form.get('status') == 'off_sale' %}checked{% endif %}><span>下架</span></label>
+          </div>
+          <small class="field-help">下架后商品立即从公开目录和语义检索结果中消失，历史流水保留。</small>
+        </label>
+      </section>
+
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{{ url_for('main.product_detail', product_id=product.id) if product else url_for('main.product_list') }}">取消</a>
+        <button class="btn btn-primary" type="submit">{{ ui.icon('check') }} {{ '保存修改' if mode == 'edit' else '创建商品' }}</button>
+      </div>
+    </div>
+
+    <aside class="form-side">
+      <section class="card preview-card">
+        <div class="preview-image">
+          <img src="{{ product.image_url if product and product.image_url else '/static/products/default.svg' }}" alt="商品示意图">
+          <span class="preview-badge">示意图</span>
+        </div>
+        <div class="preview-body">
+          {% set selected_cat = categories|selectattr('id', 'equalto', form.get('category_id')|int)|first %}
+          <span class="category-chip">{{ selected_cat.name if selected_cat else '未选择分类' }}</span>
+          <h3>{{ form.get('name', '商品名称') or '商品名称' }}</h3>
+          <p>{{ form.get('description', '商品简介会显示在这里，并参与语义向量计算。') or '商品简介会显示在这里，并参与语义向量计算。' }}</p>
+          <div class="preview-price">¥{{ form.get('price', '0')|money }}</div>
+        </div>
+      </section>
+      <section class="card tip-card">
+        <div class="tip-icon">{{ ui.icon('sparkles') }}</div>
+        <h4>语义检索小贴士</h4>
+        <p>简介里写“谁在什么场景下使用”，比堆砌关键词更容易被语义检索命中。例如“放在宿舍床头，暖光不刺眼，不打扰室友”。</p>
+      </section>
+      <section class="card tip-card">
+        <div class="tip-icon">{{ ui.icon('shield') }}</div>
+        <h4>数据一致性</h4>
+        <p>商品保存与向量更新在同一个数据库事务中完成；下架后检索 SQL 会立即过滤，避免“已下架商品仍被推荐”。</p>
+      </section>
+    </aside>
+  </form>
+</div>
+{% endblock %}

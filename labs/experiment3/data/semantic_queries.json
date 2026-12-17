@@ -1,0 +1,122 @@
+[
+  {
+    "id": "q001",
+    "text": "我忘记登录密码了，应该怎么办？",
+    "domain": "account",
+    "topic": "password_reset"
+  },
+  {
+    "id": "q002",
+    "text": "密码输错太多次，账号被锁了怎么恢复？",
+    "domain": "account",
+    "topic": "account_unlock"
+  },
+  {
+    "id": "q003",
+    "text": "刚收到的商品不想要了，怎么申请退货？",
+    "domain": "shopping",
+    "topic": "return_product"
+  },
+  {
+    "id": "q004",
+    "text": "退货已经寄回去了，为什么钱还没退回来？",
+    "domain": "shopping",
+    "topic": "refund_status"
+  },
+  {
+    "id": "q005",
+    "text": "买完东西以后在哪里开电子发票？",
+    "domain": "shopping",
+    "topic": "invoice"
+  },
+  {
+    "id": "q006",
+    "text": "订单已经下了，但是收货地址写错了怎么办？",
+    "domain": "shopping",
+    "topic": "change_address"
+  },
+  {
+    "id": "q007",
+    "text": "手机用一会儿就特别烫，有什么处理办法？",
+    "domain": "device",
+    "topic": "phone_overheating"
+  },
+  {
+    "id": "q008",
+    "text": "家里的无线网速度很慢，应该怎么排查？",
+    "domain": "network",
+    "topic": "wifi_slow"
+  },
+  {
+    "id": "q009",
+    "text": "打印机一直显示离线，文件打不出来怎么办？",
+    "domain": "office",
+    "topic": "printer_offline"
+  },
+  {
+    "id": "q010",
+    "text": "刚刚误删了一个重要文件，还有办法恢复吗？",
+    "domain": "computer",
+    "topic": "file_recovery"
+  },
+  {
+    "id": "q011",
+    "text": "线上会议结束后，在哪里能找到会议录制？",
+    "domain": "office",
+    "topic": "meeting_record"
+  },
+  {
+    "id": "q012",
+    "text": "云盘提示空间不足，怎么才能继续上传文件？",
+    "domain": "cloud",
+    "topic": "storage_full"
+  },
+  {
+    "id": "q013",
+    "text": "选错课程了，怎样把这门课退掉？",
+    "domain": "education",
+    "topic": "drop_course"
+  },
+  {
+    "id": "q014",
+    "text": "借的书快到期了，我想多借一段时间怎么办？",
+    "domain": "education",
+    "topic": "library_renew"
+  },
+  {
+    "id": "q015",
+    "text": "宿舍突然上不了校园网了，该怎么检查？",
+    "domain": "education",
+    "topic": "dorm_network"
+  },
+  {
+    "id": "q016",
+    "text": "预约了医院门诊但去不了了，怎么取消？",
+    "domain": "health_service",
+    "topic": "cancel_appointment"
+  },
+  {
+    "id": "q017",
+    "text": "银行卡找不到了，我现在应该先做什么？",
+    "domain": "finance",
+    "topic": "lost_bank_card"
+  },
+  {
+    "id": "q018",
+    "text": "钱已经转出去了，对方一直没收到是什么情况？",
+    "domain": "finance",
+    "topic": "transfer_delay"
+  },
+  {
+    "id": "q019",
+    "text": "行程取消了，已经买好的火车票怎么退？",
+    "domain": "travel",
+    "topic": "train_refund"
+  },
+  {
+    "id": "q020",
+    "text": "出差住完酒店以后，住宿发票在哪里申请？",
+    "domain": "travel",
+    "topic": "hotel_invoice"
+  }
+]

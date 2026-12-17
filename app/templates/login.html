@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}登录 · {{ app_name }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block public_content %}
+<div class="auth-layout">
+  <section class="auth-hero">
+    <div class="auth-hero-grid"></div>
+    <div class="auth-brand">
+      <span class="brand-mark brand-mark-lg">智</span>
+      <div>
+        <strong>{{ app_name }}</strong>
+        <span>{{ app_subtitle }}</span>
+      </div>
+    </div>
+
+    <div class="auth-hero-copy">
+      <div class="auth-kicker"><span class="pulse-dot"></span> 数据库应用系统设计实验</div>
+      <h1>让库存管理<br><em>听得懂人话</em></h1>
+      <p>商品、供应商、采购入库与销售出库在同一套关系模型里流转；<br>
+        一句自然语言，就能在 SeekDB 的向量索引里找到最合适的商品。</p>
+      <div class="auth-feature-row">
+        <div class="auth-feature"><span>01</span><strong>业务 SQL</strong><small>多表 JOIN / 聚合统计</small></div>
+        <div class="auth-feature"><span>02</span><strong>事务一致性</strong><small>行锁 + 原子出入库</small></div>
+        <div class="auth-feature"><span>03</span><strong>语义检索</strong><small>BGE + HNSW 向量</small></div>
+      </div>
+    </div>
+
+    <div class="auth-preview">
+      <div class="preview-top">
+        <div class="preview-dots"><i></i><i></i><i></i></div>
+        <span>运营概览 · 实时库存</span>
+        <span class="preview-live"><span class="pulse-dot"></span> live</span>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-kpi"><span>在售商品</span><strong>40</strong><small>6 个分类</small></div>
+        <div class="preview-kpi"><span>库存件数</span><strong>812</strong><small>实时汇总</small></div>
+        <div class="preview-kpi preview-ai"><span>AI 找货</span><strong>0.84</strong><small>语义距离</small></div>
+      </div>
+      <div class="preview-query">
+        {{ ui.icon('sparkles') }}
+        <span>“适合宿舍使用的便携小台灯”</span>
+        <b>Top 1</b>
+      </div>
+      <div class="preview-result">
+        <img src="{{ url_for('static', filename='products/DORM-001.svg') }}" alt="轻量折叠护眼台灯">
+        <div>
+          <strong>轻量折叠护眼台灯</strong>
+          <span>宿舍生活 · ¥89.00 · 现货充足</span>
+        </div>
+        <div class="preview-score"><b>83</b><small>匹配度</small></div>
+      </div>
+    </div>
+
+    <div class="auth-hero-foot">
+      <span>SeekDB Embedded</span><span>·</span><span>MySQL Compatible</span><span>·</span><span>BGE-small-zh</span>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <div class="auth-card-icon">{{ ui.icon('shield') }}</div>
+        <div>
+          <h2>登录工作台</h2>
+          <p>使用课程演示账号，或联系管理员开通。</p>
+        </div>
+      </div>
+
+      <form method="post" action="{% if next_url %}{{ url_for('main.login', next=next_url) }}{% else %}{{ url_for('main.login') }}{% endif %}" class="auth-form" autocomplete="on">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url or '' }}">
+        <label class="field">
+          <span>用户名</span>
+          <div class="input-with-icon">
+            {{ ui.icon('users') }}
+            <input type="text" name="username" id="username" value="{{ username or '' }}"
+                   placeholder="请输入用户名" autocomplete="username" required autofocus>
+          </div>
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <div class="input-with-icon">
+            {{ ui.icon('shield') }}
+            <input type="password" name="password" id="password" placeholder="请输入密码"
+                   autocomplete="current-password" required>
+            <button class="input-action" type="button" data-toggle-password aria-label="显示密码">{{ ui.icon('eye') }}</button>
+          </div>
+        </label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">
+          进入工作台 {{ ui.icon('arrow-right') }}
+        </button>
+      </form>
+
+      <div class="demo-divider"><span>课程演示账号</span></div>
+      <div class="demo-accounts">
+        {% for account in demo_accounts %}
+        <button class="demo-account" type="button"
+                data-demo-user="{{ account.username }}" data-demo-password="{{ account.password }}">
+          <span class="demo-avatar demo-avatar-{{ loop.index }}">{{ account.name|initials }}</span>
+          <span class="demo-copy"><strong>{{ account.name }}</strong><small>{{ account.role }}</small></span>
+          <span class="demo-fill">填入</span>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="auth-note">{{ ui.icon('database') }} 数据存储于本机 SeekDB；密码使用 PBKDF2-SHA256 加盐存储。</p>
+    </div>
+    <p class="auth-copyright">数据库应用系统设计 · 数智系统综合应用实验 · 2026</p>
+  </section>
+</div>
+{% endblock %}

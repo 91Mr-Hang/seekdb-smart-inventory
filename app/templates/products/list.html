@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}商品{% if current_user.role == 'viewer' %}目录{% else %}管理{% endif %} · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}商品 / {{ '公开目录' if current_user.role == 'viewer' else '档案管理' }}{% endblock %}
+{% block page_title %}{{ '商品目录' if current_user.role == 'viewer' else '商品管理' }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="muted">共 <strong>{{ result.total }}</strong> 款商品{% if current_user.role == 'viewer' %}（仅显示在售商品）{% endif %}。库存由采购入库和销售出库维护，不在商品表单中直接修改。</p>
+  </div>
+  {% if current_user.role == 'admin' %}
+  <a class="btn btn-primary" href="{{ url_for('main.product_new') }}">{{ ui.icon('plus') }} 新建商品</a>
+  {% endif %}
+</section>
+
+<form class="filter-panel" method="get" action="{{ url_for('main.product_list') }}">
+  <div class="filter-search">
+    {{ ui.icon('search') }}
+    <input type="search" name="q" value="{{ result.filters.q }}" placeholder="搜索商品名、SKU 或简介…">
+  </div>
+  <select name="category_id" aria-label="分类">
+    <option value="">全部分类</option>
+    {% for c in categories %}
+    <option value="{{ c.id }}" {% if result.filters.category_id|string == c.id|string %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+    {% endfor %}
+  </select>
+  {% if current_user.role != 'viewer' %}
+  <select name="supplier_id" aria-label="供应商">
+    <option value="">全部供应商</option>
+    {% for s in suppliers %}
+    <option value="{{ s.id }}" {% if result.filters.supplier_id|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <select name="stock" aria-label="库存状态">
+    <option value="all" {% if result.filters.stock == 'all' %}selected{% endif %}>全部库存</option>
+    <option value="normal" {% if result.filters.stock == 'normal' %}selected{% endif %}>库存正常</option>
+    <option value="low" {% if result.filters.stock == 'low' %}selected{% endif %}>低库存</option>
+    <option value="out" {% if result.filters.stock == 'out' %}selected{% endif %}>缺货</option>
+  </select>
+  {% if current_user.role != 'viewer' %}
+  <select name="status" aria-label="商品状态">
+    <option value="all" {% if result.filters.status == 'all' %}selected{% endif %}>全部状态</option>
+    <option value="on_sale" {% if result.filters.status == 'on_sale' %}selected{% endif %}>在售</option>
+    <option value="off_sale" {% if result.filters.status == 'off_sale' %}selected{% endif %}>已下架</option>
+  </select>
+  {% endif %}
+  <div class="price-range">
+    <input type="number" min="0" step="0.01" name="price_min" value="{{ result.filters.price_min }}" placeholder="最低价">
+    <span>—</span>
+    <input type="number" min="0" step="0.01" name="price_max" value="{{ result.filters.price_max }}" placeholder="最高价">
+  </div>
+  <select name="sort" aria-label="排序">
+    <option value="updated" {% if result.filters.sort == 'updated' %}selected{% endif %}>最近更新</option>
+    <option value="name" {% if result.filters.sort == 'name' %}selected{% endif %}>名称 A-Z</option>
+    <option value="stock_asc" {% if result.filters.sort == 'stock_asc' %}selected{% endif %}>库存从少到多</option>
+    <option value="stock_desc" {% if result.filters.sort == 'stock_desc' %}selected{% endif %}>库存从多到少</option>
+    <option value="price_asc" {% if result.filters.sort == 'price_asc' %}selected{% endif %}>价格从低到高</option>
+    <option value="price_desc" {% if result.filters.sort == 'price_desc' %}selected{% endif %}>价格从高到低</option>
+  </select>
+  <button class="btn btn-secondary" type="submit">{{ ui.icon('filter') }} 筛选</button>
+  <a class="btn btn-ghost" href="{{ url_for('main.product_list') }}">重置</a>
+</form>
+
+<section class="card table-card">
+  {% if result.rows %}
+  <div class="table-wrap">
+    <table class="data-table product-table">
+      <thead>
+        <tr>
+          <th>商品</th>
+          <th>分类</th>
+          {% if current_user.role != 'viewer' %}<th>供应商</th>{% endif %}
+          <th class="align-right">售价</th>
+          {% if current_user.role != 'viewer' %}<th class="align-right">成本</th>{% endif %}
+          <th>库存</th>
+          <th>状态</th>
+          <th class="align-right">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in result.rows %}
+      {% set cap = (p.safety_stock * 2) if p.safety_stock else 10 %}
+      {% set pct = [100, (p.stock / cap * 100)]|min %}
+      <tr>
+        <td>
+          <div class="product-cell">
+            {{ ui.product_thumb(p, 'md') }}
+            <div class="product-cell-copy">
+              <a class="table-link" href="{{ url_for('main.product_detail', product_id=p.id) }}">{{ p.name }}</a>
+              <small>{{ p.sku }}{% if p.status == 'off_sale' %} · 已下架{% endif %}</small>
+            </div>
+          </div>
+        </td>
+        <td><span class="category-chip">{{ p.category_icon }} {{ p.category_name }}</span></td>
+        {% if current_user.role != 'viewer' %}<td class="muted">{{ p.supplier_name }}</td>{% endif %}
+        <td class="align-right"><strong>¥{{ p.price|money }}</strong></td>
+        {% if current_user.role != 'viewer' %}<td class="align-right muted">¥{{ p.cost_price|money }}</td>{% endif %}
+        <td>
+          <div class="stock-cell">
+            <div class="stock-line"><strong>{{ p.stock }}</strong><span class="muted">{{ p.unit }}</span></div>
+            <div class="mini-progress"><span class="tone-{{ p.stock_status }}" style="width: {{ pct|round(0, 'floor') }}%"></span></div>
+            <small class="muted">安全库存 {{ p.safety_stock }}</small>
+          </div>
+        </td>
+        <td>
+          <div class="badge-stack">
+            {{ ui.status_badge(p.status) }}
+            {{ ui.stock_badge(p.stock_status) }}
+          </div>
+        </td>
+        <td class="align-right">
+          <div class="row-actions">
+            <a class="btn btn-ghost btn-xs" href="{{ url_for('main.product_detail', product_id=p.id) }}">详情</a>
+            {% if current_user.role == 'admin' %}
+            <a class="btn btn-ghost btn-xs" href="{{ url_for('main.product_edit', product_id=p.id) }}">编辑</a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="muted">第 {{ result.page }} / {{ result.pages }} 页 · 共 {{ result.total }} 条</span>
+    {{ ui.pagination(result, 'main.product_list') }}
+  </div>
+  {% else %}
+    {{ ui.empty_state('没有匹配的商品', '试试调整关键词、分类或库存筛选条件。', 'search') }}
+  {% endif %}
+</section>
+{% endblock %}

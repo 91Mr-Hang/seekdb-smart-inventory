@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}新建采购单 · {{ app_name }}{% endblock %}
+{% block page_eyebrow %}采购入库 / 新建采购单{% endblock %}
+{% block page_title %}新建采购单{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('main.inbound_list') }}">采购入库</a>{{ ui.icon('chevron') }}<span>新建采购单</span></div>
+
+{% if error %}<div class="inline-alert inline-alert-error">{{ ui.icon('alert') }} {{ error }}</div>{% endif %}
+
+<form method="post" class="po-form" id="po-form" data-po-form>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <section class="card form-card">
+    <div class="card-head">
+      <div><div class="eyebrow">PURCHASE ORDER</div><h3>采购单信息</h3></div>
+      <span class="badge badge-info">创建后为草稿</span>
+    </div>
+    <div class="form-grid two">
+      <label class="field">
+        <span>供应商 <em>*</em></span>
+        <select name="supplier_id" required>
+          <option value="">请选择合作中的供应商</option>
+          {% for s in suppliers %}
+          <option value="{{ s.id }}" {% if supplier_id|string == s.id|string %}selected{% endif %}>{{ s.code }} · {{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <small class="field-help">停用供应商不会出现在这里</small>
+      </label>
+      <label class="field">
+        <span>备注</span>
+        <input type="text" name="remark" value="{{ remark }}" maxlength="255" placeholder="例如：冬季备货，预计周五到货">
+      </label>
+    </div>
+  </section>
+
+  <section class="card form-card">
+    <div class="card-head">
+      <div><div class="eyebrow">ORDER LINES</div><h3>采购明细</h3></div>
+      <button class="btn btn-secondary btn-sm" type="button" data-add-po-row>{{ ui.icon('plus') }} 添加一行</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table po-table">
+        <thead><tr><th style="min-width: 280px">商品</th><th>当前库存</th><th style="width: 130px">采购数量</th><th style="width: 150px">进价（元）</th><th class="align-right">小计</th><th></th></tr></thead>
+        <tbody id="po-rows">
+        {% for row in rows %}
+        <tr class="po-row">
+          <td>
+            <select name="product_id" class="po-product" aria-label="商品">
+              <option value="">选择商品</option>
+              {% for p in products %}
+              <option value="{{ p.id }}" data-cost="{{ p.cost_price }}" data-stock="{{ p.stock }}" data-unit="{{ p.unit }}"
+                      {% if row.product_id|string == p.id|string %}selected{% endif %}>{{ p.sku }} · {{ p.name }}（{{ p.category_name }}）</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><span class="po-stock muted">—</span></td>
+          <td><input type="number" name="quantity" class="po-qty" value="{{ row.quantity or 1 }}" min="1" max="100000" step="1" aria-label="采购数量"></td>
+          <td><input type="number" name="unit_cost" class="po-cost" value="{{ row.unit_cost or '' }}" min="0" max="999999.99" step="0.01" placeholder="默认商品成本价" aria-label="进价"></td>
+          <td class="align-right"><strong class="po-subtotal">¥0.00</strong></td>
+          <td class="align-right"><button class="icon-btn danger" type="button" data-remove-po-row title="删除该行">{{ ui.icon('trash') }}</button></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="po-summary">
+      <span class="muted">金额合计</span>
+      <strong id="po-total">¥0.00</strong>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('main.inbound_list') }}">取消</a>
+      <button class="btn btn-primary" type="submit">{{ ui.icon('check') }} 创建采购单</button>
+    </div>
+  </section>
+</form>
+
+<template id="po-row-template">
+  <tr class="po-row">
+    <td>
+      <select name="product_id" class="po-product" aria-label="商品">
+        <option value="">选择商品</option>
+        {% for p in products %}
+        <option value="{{ p.id }}" data-cost="{{ p.cost_price }}" data-stock="{{ p.stock }}" data-unit="{{ p.unit }}">{{ p.sku }} · {{ p.name }}（{{ p.category_name }}）</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td><span class="po-stock muted">—</span></td>
+    <td><input type="number" name="quantity" class="po-qty" value="1" min="1" max="100000" step="1" aria-label="采购数量"></td>
+    <td><input type="number" name="unit_cost" class="po-cost" value="" min="0" max="999999.99" step="0.01" placeholder="默认商品成本价" aria-label="进价"></td>
+    <td class="align-right"><strong class="po-subtotal">¥0.00</strong></td>
+    <td class="align-right"><button class="icon-btn danger" type="button" data-remove-po-row title="删除该行">{{ ui.icon('trash') }}</button></td>
+  </tr>
+</template>
+{% endblock %}

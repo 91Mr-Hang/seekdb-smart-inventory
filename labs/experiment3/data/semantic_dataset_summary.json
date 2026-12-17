@@ -1,0 +1,14 @@
+{
+  "dataset_name": "seekdb_semantic_small",
+  "query_count": 20,
+  "passage_count": 100,
+  "relevant_passages_per_query": 2,
+  "total_relevant_pairs": 40,
+  "roles": [
+    "gold_primary",
+    "gold_paraphrase",
+    "hard_negative",
+    "topic_negative",
+    "easy_negative"
+  ]
+}
