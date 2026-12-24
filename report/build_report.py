@@ -954,17 +954,26 @@ table(
 # 5. Logical design
 # ---------------------------------------------------------------------------
 h1("五、数据库逻辑设计")
-h2("5.1 ER图")
+h2("5.1 E-R 图（概念设计）")
 body(
-    "系统 ER 图如图 1 所示。PK 为主键，UK 为唯一键，FK 为外键，VEC 为向量列；"
-    "实线为强关联，虚线为审计/日志类弱关联。完整字段见 5.2 数据字典。"
+    "E-R 图（Entity-Relationship Diagram，实体-联系图）是数据库概念设计的工具：矩形表示实体，菱形表示实体间的联系，"
+    "连线上的 1 和 N 表示联系的基数；标准 Chen 记法还用椭圆表示属性。为在 A4 页面内保持清晰，"
+    "本图把主键和少量关键属性直接列在实体框中，完整字段见 5.2 数据字典。"
+    "图中聚焦采购、入库、出库和库存这条核心业务线。"
 )
-figure(FIG / "er_diagram.png", "智汇仓 ER 图（Crow’s Foot，1:N）", width_cm=13.3)
+figure(FIG / "er_conceptual.png", "智汇仓核心业务 E-R 图（实体—联系图，1:N）", width_cm=13.8)
 body(
     "核心关系说明：一个分类包含多个商品；一个供应商供应多个商品，也可以有多张采购单；"
-    "一张采购单包含多条采购明细，每条明细对应一个商品；一个商品可以产生多条库存流水；"
-    "一个用户可以创建多张采购单、产生多条库存流水和检索日志。"
-    "商品与分类、供应商之间是多对一；采购单与采购明细之间是一对多；采购明细与商品之间是多对一。"
+    "一个用户可以创建多张采购单、登记多条库存流水；一张采购单包含多条采购明细，每条明细对应一个商品；"
+    "一个商品可以产生多条库存流水。商品与分类、供应商之间是多对一；采购单与采购明细、商品与采购明细之间是一对多；"
+    "采购明细对 (order_id, product_id) 建立唯一约束，避免同一张采购单重复录入同一商品。"
+)
+body(
+    "为避免概念图拥挤，检索日志 search_logs 和审计日志 audit_logs 这两个操作留痕实体未画入图 1："
+    "它们都按用户维度记录 1:N 关系；search_logs.top_product_id 可选关联商品；"
+    "audit_logs.entity_id 是多态引用，不设外键。9 张表的全部字段、外键和物理关联见图 2 及 5.2 数据字典。"
+    "另外，采购入库会写 stock_movements（ref_type='purchase'、ref_id=采购单 id），但 ref_id 是多态引用"
+    "（也可能指向期初/销售），未建外键，故图中未画这条逻辑联系。"
 )
 h2("5.2 数据字典")
 body(
@@ -1077,7 +1086,10 @@ for title, rows in DATA_DICT:
           font_size=7.8, header_size=8.0, keep_together=False)
 note("注：数据字典中的“FK→”均表示外键；products.embedding 的 HNSW 索引在物理设计中详细说明。")
 h2("5.3 关系表")
-body("将 ER 图转换为关系模式，主键加下划线标记（此处用 PK 标注），外键用 FK 标注：")
+body(
+    "将 E-R 图转换为关系模式，并补充 search_logs、audit_logs 两张操作留痕表后，9 张表的物理字段、"
+    "主键、唯一键、外键和 1:N 关联如图 2 所示。主键加下划线标记（此处用 PK 标注），外键用 FK 标注："
+)
 code(
     "users(PK id, username, password_hash, display_name, role, is_active, created_at)\n"
     "categories(PK id, name, icon, sort_order)\n"
@@ -1098,6 +1110,7 @@ body(
     "stock_movements 的 ref_id 不设外键，因为它可能指向采购单，也可能是期初/销售流水，属于多态引用；"
     "审计日志保留 username 快照，即使用户后来改名，历史记录仍可读。"
 )
+figure(FIG / "er_diagram.png", "9 张表的物理表间关联图（Crow’s Foot；实线为外键，虚线为日志类弱关联）", width_cm=12.8)
 h2("5.4 规范化说明")
 body(
     "九张表均满足第三范式（3NF）。以 products 为例，函数依赖为 id → {sku, name, category_id, supplier_id, price, ...}，"
@@ -1284,7 +1297,7 @@ body(
 h2("7.3 事务设计")
 body(
     "入库和出库是系统最关键的两个事务。两者都遵循“先锁后校验、再写、最后提交”的顺序；"
-    "失败时统一 rollback。图 10 给出两个事务的控制流。"
+    "失败时统一 rollback。图 11 给出两个事务的控制流。"
 )
 figure(FIG / "transactions.png", "采购入库与销售出库事务控制流", width_cm=15.8)
 body(
@@ -1694,7 +1707,7 @@ table(
 body("提交清单：")
 for item in (
     "源代码与运行说明：README.md、requirements.txt、run.py、init_db.py",
-    "数据库设计文档：本报告第五章、第六章；ER 图 report/figures/er_diagram.png",
+    "数据库设计文档：本报告第五章、第六章；E-R 图 report/figures/er_conceptual.png；物理表间关联图 report/figures/er_diagram.png",
     "SQL 文件：sql/schema.sql、sql/seed.sql、sql/queries.sql",
     "系统功能说明：本报告第七章；演示账号见附录 B",
     "测试材料：tests/test_system.py、docs/test_output.txt、本报告第八章",

@@ -1,0 +1,61 @@
+digraph ERConcept {
+  graph [rankdir=TB, splines=true, nodesep=0.48, ranksep=0.72, pad="0.28", bgcolor="white", fontname="Microsoft YaHei", fontsize=16, compound=true];
+  node  [fontname="Microsoft YaHei", fontsize=14, margin="0.10,0.07"];
+  edge  [dir=none, color="#64748b", penwidth=1.5, fontname="Microsoft YaHei", fontsize=13, fontcolor="#475569", labeldistance=1.2];
+
+  // ----- entities -----
+  user [shape=box, style="rounded,filled", fillcolor="#e8f0ff", color="#1e3a8a", penwidth=1.8,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="17"><B>用户 User</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · username · role</FONT></TD></TR>
+        </TABLE>>];
+  category [shape=box, style="rounded,filled", fillcolor="#e7f8f3", color="#0f766e", penwidth=1.8,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="17"><B>分类 Category</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · name</FONT></TD></TR>
+        </TABLE>>];
+  supplier [shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#1e3a8a", penwidth=1.8,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="17"><B>供应商 Supplier</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · code · name</FONT></TD></TR>
+        </TABLE>>];
+  product [shape=box, style="rounded,filled", fillcolor="#dff5ee", color="#0f766e", penwidth=2.2,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="18"><B>商品 Product</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · SKU · name · stock · VECTOR(512)</FONT></TD></TR>
+        </TABLE>>];
+  purchase_order [shape=box, style="rounded,filled", fillcolor="#fff6e5", color="#b45309", penwidth=1.8,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="17"><B>采购单 PurchaseOrder</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · order_no · status</FONT></TD></TR>
+        </TABLE>>];
+  purchase_item [shape=box, style="rounded,filled", fillcolor="#fff6e5", color="#b45309", penwidth=1.8,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="17"><B>采购明细 PurchaseItem</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · quantity · unit_cost · received_qty</FONT></TD></TR>
+        </TABLE>>];
+  stock_movement [shape=box, style="rounded,filled", fillcolor="#fff6e5", color="#b45309", penwidth=1.8,
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+          <TR><TD><FONT POINT-SIZE="17"><B>库存流水 StockMovement</B></FONT></TD></TR>
+          <TR><TD><FONT POINT-SIZE="12.5">PK id · before_stock · after_stock</FONT></TD></TR>
+        </TABLE>>];
+
+  // ----- relationships: entity 1 --- diamond --- N entity -----
+  r_cat [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="包含"];
+  r_sup [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="供应"];
+  r_sup_po [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="供货"];
+  r_user_po [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="创建"];
+  r_po_item [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="包含"];
+  r_prod_item [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="对应"];
+  r_prod_stock [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="产生"];
+  r_user_stock [shape=diamond, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.5, label="登记"];
+
+  category -> r_cat [label="1"]; r_cat -> product [label="N"];
+  supplier -> r_sup [label="1"]; r_sup -> product [label="N"];
+  supplier -> r_sup_po [label="1"]; r_sup_po -> purchase_order [label="N"];
+  user -> r_user_po [label="1"]; r_user_po -> purchase_order [label="N"];
+  purchase_order -> r_po_item [label="1"]; r_po_item -> purchase_item [label="N"];
+  product -> r_prod_item [label="1"]; r_prod_item -> purchase_item [label="N"];
+  product -> r_prod_stock [label="1"]; r_prod_stock -> stock_movement [label="N"];
+  user -> r_user_stock [label="1"]; r_user_stock -> stock_movement [label="N"];
+}
